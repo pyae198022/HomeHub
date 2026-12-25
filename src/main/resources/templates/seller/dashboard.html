@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keystone Estates — Seller Dashboard</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-color: #e2e8f0;
+      --border-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --blue-primary: #1d63ed;
+      --blue-hover: #1752c7;
+      --blue-soft: #eff6ff;
+      --green-text: #15803d;
+      --green-soft: #dcfce7;
+      --yellow-text: #a16207;
+      --yellow-soft: #fef9c3;
+      --gray-pill-bg: #f1f5f9;
+      --gray-pill-text: #475569;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 183px;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 10px 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 0 8px 18px;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background-color: var(--blue-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 7px;
+      text-decoration: none;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background-color: #f8fafc;
+    }
+
+    .nav-item.active {
+      background-color: var(--blue-soft);
+      color: var(--blue-primary);
+      font-weight: 600;
+    }
+
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background-color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .nav-dot.active-dot {
+      background-color: var(--blue-primary);
+    }
+
+    .nav-label {
+      flex: 1;
+    }
+
+    .nav-badge {
+      background-color: var(--blue-primary);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px 2px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: #dbeafe;
+      color: var(--blue-primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .user-role {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 22px 30px;
+      max-width: 1240px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .page-header p {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--blue-primary);
+      border: 1px solid var(--blue-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--blue-hover);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      color: #334155;
+    }
+
+    .btn-outline:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Panels */
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .panel-link {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--blue-primary);
+      text-decoration: none;
+    }
+
+    .panel-link:hover {
+      text-decoration: underline;
+    }
+
+    /* To Do List */
+    .todo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 18px;
+    }
+
+    .todo-row + .todo-row {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .todo-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .todo-badge.blue {
+      background-color: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .todo-badge.yellow {
+      background-color: var(--yellow-soft);
+      color: var(--yellow-text);
+    }
+
+    .todo-text h3 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .todo-text p {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 4px 0 2px;
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Properties Table */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .properties-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .properties-table th {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .properties-table td {
+      padding: 10px 8px;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .properties-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .property-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 36px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .thumb svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .prop-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .prop-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 500;
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+
+    .badge-pill.gray {
+      background-color: var(--gray-pill-bg);
+      color: var(--gray-pill-text);
+    }
+
+    .badge-pill.blue {
+      background-color: var(--blue-soft);
+      color: var(--blue-primary);
+    }
+
+    .badge-pill.green {
+      background-color: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    .badge-pill.yellow {
+      background-color: var(--yellow-soft);
+      color: var(--yellow-text);
+    }
+
+    .price-main {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .price-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .views-cell {
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .main-content {
+        padding: 20px 16px;
+      }
+
+      .page-header,
+      .todo-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .todo-row .btn {
+        align-self: flex-end;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .properties-table {
+        min-width: 640px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header .btn {
+        align-self: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+      <div class="layout">
+        <aside class="sidebar">
+          <div class="sidebar-top">
+            <a href="#" class="brand">
+              <span class="brand-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
+                </svg>
+              </span>
+              <span class="brand-name">Keystone Estates</span>
+            </a>
+
+            <nav class="nav-menu">
+              <a href="#" class="nav-item active">
+                <span class="nav-dot active-dot"></span>
+                <span class="nav-label">Dashboard</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="nav-dot"></span>
+                <span class="nav-label">My listings</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="nav-dot"></span>
+                <span class="nav-label">Inquiries</span>
+                <span class="nav-badge">1</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="nav-dot"></span>
+                <span class="nav-label">Applications</span>
+                <span class="nav-badge">1</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="nav-dot"></span>
+                <span class="nav-label">Viewings</span>
+                <span class="nav-badge">2</span>
+              </a>
+              <a href="#" class="nav-item">
+                <span class="nav-dot"></span>
+                <span class="nav-label">Settings</span>
+              </a>
+            </nav>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="avatar">SM</div>
+            <div class="user-info">
+              <div class="user-name">Sarah Mitchell</div>
+              <div class="user-role">Seller</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main Content -->
+         <main class="main-content">
+              <header class="page-header">
+                <div>
+                  <h1>Good morning, Sarah</h1>
+                  <p>4 things need your attention today.</p>
+                </div>
+                <button type="button" class="btn btn-primary">+ Add property</button>
+              </header>
+
+              <!-- To Do Panel -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2>To do</h2>
+                </div>
+
+                <div class="todo-list">
+                  <div class="todo-row">
+                    <div class="todo-left">
+                      <div class="todo-badge blue">2</div>
+                      <div class="todo-text">
+                        <h3>Confirm or reject 2 viewing requests</h3>
+                        <p>Emma Johnson &middot; Sun 21 Dec 13:00 and Tue 23 Dec 10:00</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary">Open viewings</button>
+                  </div>
+
+                  <div class="todo-row">
+                    <div class="todo-left">
+                      <div class="todo-badge blue">1</div>
+                      <div class="todo-text">
+                        <h3>Review a rental application</h3>
+                        <p>Ko Thura applied for Modern Downtown Apartment &middot; yesterday</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-primary">Review</button>
+                  </div>
+
+                  <div class="todo-row">
+                    <div class="todo-left">
+                      <div class="todo-badge blue">1</div>
+                      <div class="todo-text">
+                        <h3>Reply to Emma Johnson</h3>
+                        <p>New inquiry on Sunny Family Home with Garden &middot; 2 days ago</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-outline">Reply</button>
+                  </div>
+
+                  <div class="todo-row">
+                    <div class="todo-left">
+                      <div class="todo-badge yellow">!</div>
+                      <div class="todo-text">
+                        <h3>Add photos to Renovated Townhouse</h3>
+                        <p>Listings with photos are approved faster.</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn btn-outline">Add photos</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Stats Grid -->
+              <section class="stats-grid">
+                <div class="stat-card">
+                  <span class="stat-label">Live properties</span>
+                  <div class="stat-value">3</div>
+                  <span class="stat-sub">1 awaiting approval</span>
+                </div>
+
+                <div class="stat-card">
+                  <span class="stat-label">Inquiries</span>
+                  <div class="stat-value">6</div>
+                  <span class="stat-sub">1 not answered</span>
+                </div>
+
+                <div class="stat-card">
+                  <span class="stat-label">Rental applications</span>
+                  <div class="stat-value">2</div>
+                  <span class="stat-sub">1 to review</span>
+                </div>
+
+                <div class="stat-card">
+                  <span class="stat-label">Viewings this week</span>
+                  <div class="stat-value">3</div>
+                  <span class="stat-sub">2 to confirm</span>
+                </div>
+              </section>
+
+              <!-- My Properties Table Panel -->
+              <section class="panel">
+                <div class="panel-header">
+                  <h2>My properties</h2>
+                  <a href="#" class="panel-link">Manage all</a>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="properties-table">
+                        <thead>
+                          <tr>
+                            <th>PROPERTY</th>
+                            <th>LISTED</th>
+                            <th>PRICE</th>
+                            <th>STATUS</th>
+                            <th>VIEWS</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Row 1 -->
+                              <tr>
+                                <td>
+                                  <div class="property-cell">
+                                    <div class="thumb" aria-hidden="true">
+                                      <svg viewBox="0 0 64 46" width="64" height="46">
+                                        <rect width="64" height="46" fill="#93c5fd" />
+                                        <rect y="34" width="64" height="12" fill="#22c55e" />
+                                        <polygon points="10,20 32,9 54,20" fill="#1e3a8a" />
+                                        <rect x="14" y="20" width="36" height="16" fill="#ffffff" />
+                                        <rect x="19" y="24" width="8" height="8" fill="#7dd3fc" />
+                                        <rect x="37" y="24" width="8" height="8" fill="#7dd3fc" />
+                                        <rect x="29" y="26" width="6" height="10" fill="#92400e" />
+                                      </svg>
+                                    </div>
+                                    <div>
+                                      <div class="prop-title">Sunny Family Home with Garden</div>
+                                      <div class="prop-sub">Yangon &middot; House</div>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <span class="badge-pill gray">For sale</span>
+                                </td>
+                                <td>
+                                  <div class="price-main">MMK 485,000,000</div>
+                                  <div class="price-sub">4,850 lakhs</div>
+                                </td>
+                                <td>
+                                  <span class="badge-pill green">Available</span>
+                                </td>
+                                <td class="views-cell">148</td>
+                              </tr>
+
+                              <!-- Row 2 -->
+                              <tr>
+                                <td>
+                                  <div class="property-cell">
+                                    <div class="thumb" aria-hidden="true">
+                                      <svg viewBox="0 0 64 46" width="64" height="46">
+                                        <rect width="64" height="46" fill="#bae6fd" />
+                                        <rect y="36" width="64" height="10" fill="#64748b" />
+                                        <rect x="16" y="8" width="32" height="30" fill="#3b82f6" />
+                                        <rect x="20" y="12" width="5" height="5" fill="#e0f2fe" />
+                                        <rect x="29" y="12" width="5" height="5" fill="#e0f2fe" />
+                                        <rect x="38" y="12" width="5" height="5" fill="#e0f2fe" />
+                                        <rect x="20" y="20" width="5" height="5" fill="#e0f2fe" />
+                                        <rect x="29" y="20" width="5" height="5" fill="#e0f2fe" />
+                                        <rect x="38" y="20" width="5" height="5" fill="#e0f2fe" />
+                                        <rect x="28" y="29" width="8" height="9" fill="#1d4ed8" />
+                                      </svg>
+                                    </div>
+                                    <div>
+                                      <div class="prop-title">Modern Downtown Apartment</div>
+                                      <div class="prop-sub">Yangon &middot; Apartment</div>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <span class="badge-pill blue">For rent</span>
+                                </td>
+                                <td>
+                                  <div class="price-main">MMK 2,400,000 /mo</div>
+                                  <div class="price-sub">24 lakhs /mo</div>
+                                </td>
+                                <td>
+                                  <span class="badge-pill green">Available</span>
+                                </td>
+                                <td class="views-cell">96</td>
+                              </tr>
+
+                              <!-- Row 3 -->
+                              <tr>
+                                <td>
+                                  <div class="property-cell">
+                                    <div class="thumb" aria-hidden="true">
+                                      <svg viewBox="0 0 64 46" width="64" height="46">
+                                        <rect width="64" height="46" fill="#fde68a" />
+                                        <rect y="35" width="64" height="11" fill="#10b981" />
+                                        <rect x="10" y="20" width="44" height="17" fill="#f8fafc" />
+                                        <path d="M8 21h48L49 14H15z" fill="#94a3b8" />
+                                        <rect x="17" y="24" width="11" height="8" fill="#7dd3fc" />
+                                        <rect x="36" y="24" width="11" height="8" fill="#7dd3fc" />
+                                        <rect x="29" y="28" width="6" height="9" fill="#64748b" />
+                                      </svg>
+                                    </div>
+                                    <div>
+                                      <div class="prop-title">Renovated Townhouse</div>
+                                      <div class="prop-sub">Naypyidaw &middot; House</div>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <span class="badge-pill gray">For sale</span>
+                                </td>
+                                <td>
+                                  <div class="price-main">MMK 398,000,000</div>
+                                  <div class="price-sub">3,980 lakhs</div>
+                                </td>
+                                <td>
+                                  <span class="badge-pill yellow">Awaiting approval</span>
+                                </td>
+                                <td class="views-cell">&mdash;</td>
+                              </tr>
+                        </tbody>
+                    </table>
+                </div>
+              </section>
+         </main>
+      </div>
+</body>
+</html>
