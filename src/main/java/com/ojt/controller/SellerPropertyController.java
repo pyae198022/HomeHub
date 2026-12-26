@@ -9,7 +9,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -22,37 +25,36 @@ public class SellerPropertyController {
         this.propertyService = propertyService;
     }
 
-    // Logged-in seller, also available in the page as ${seller}
-    @ModelAttribute("seller")
-    public User currentSeller(@AuthenticationPrincipal CustomUserDetails principal) {
-        return principal.getUser();
-    }
-
-    // Show the form
+    // Show the empty form
     @GetMapping("/add")
-    public String showAddForm(Model model) {
+    public String showAddForm(@AuthenticationPrincipal CustomUserDetails loginUser, Model model) {
+        model.addAttribute("seller", loginUser.getUser());
         model.addAttribute("propertyForm", new PropertyForm());
-        return "seller/add-property";    // templates/seller/add-property.html
+        return "seller/add-property";
     }
 
-    // Validate and save the form
+    // Check the form and save the property
     @PostMapping("/add")
-    public String addProperty(@Valid @ModelAttribute("propertyForm") PropertyForm form,
-                              BindingResult result,     // must come right after the @Valid parameter
-                              @ModelAttribute(name = "seller", binding = false) User seller,
+    public String addProperty(@AuthenticationPrincipal CustomUserDetails loginUser,
+                              @Valid @ModelAttribute("propertyForm") PropertyForm form,
+                              BindingResult result,
+                              Model model,
                               RedirectAttributes redirectAttributes) {
 
-        // Show the form again with error messages
+        User seller = loginUser.getUser();
+
+        // 1. If the form has errors, show it again
         if (result.hasErrors()) {
+            model.addAttribute("seller", seller);
             return "seller/add-property";
         }
 
+        // 2. Save the property
         propertyService.createProperty(form, seller);
 
+        // 3. Go back to the empty form with a success message
         redirectAttributes.addFlashAttribute("successMessage",
                 "Property submitted. Buyers can see it after admin approval.");
-
-        // Redirect so a page refresh does not submit again
         return "redirect:/seller/properties/add";
     }
 }
