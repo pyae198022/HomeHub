@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -449,21 +449,21 @@
         </a>
 
         <nav class="nav-menu">
-          <a href="#" class="nav-item active">
+          <a th:href="@{/admin/dashboard}" class="nav-item active">
             <span class="nav-dot active-dot"></span>
             <span class="nav-label">Dashboard</span>
           </a>
-          <a href="#" class="nav-item">
+          <a th:href="@{/admin/properties}" class="nav-item">
             <span class="nav-dot"></span>
             <span class="nav-label">Properties</span>
             <span class="nav-badge">2</span>
           </a>
-          <a href="#" class="nav-item">
+          <a th:href="@{/admin/reports/properties}" class="nav-item">
             <span class="nav-dot"></span>
             <span class="nav-label">Reports</span>
             <span class="nav-badge">2</span>
           </a>
-          <a href="#" class="nav-item">
+          <a th:href="@{/admin/users}" class="nav-item">
             <span class="nav-dot"></span>
             <span class="nav-label">Users</span>
           </a>
@@ -494,7 +494,7 @@
       <section class="stats-grid">
         <div class="stat-card">
           <span class="stat-label">Live properties</span>
-          <div class="stat-value">8</div>
+          <div class="stat-value" th:text="${userCount}">8</div>
           <span class="stat-sub">11 in total</span>
         </div>
 

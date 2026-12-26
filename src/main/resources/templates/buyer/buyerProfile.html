@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile | Keystone Estates</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #e5efff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+
+    .site-header {
+      height: 59px;
+      flex: 0 0 59px;
+      border-bottom: 1px solid #edf1f6;
+      background: #fff;
+    }
+
+    .nav-inner {
+      width: min(calc(100% - 48px), 984px);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 31px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #1b2942;
+      font-size: 15px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      flex: 0 0 28px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-name span { color: var(--blue); }
+    .main-nav, .account-nav { display: flex; align-items: center; gap: 26px; }
+    .main-nav a, .account-nav a { color: #29364e; font-size: 12px; }
+    .account-nav { margin-left: auto; gap: 23px; }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    main {
+      width: min(calc(100% - 48px), 754px);
+      flex: 1;
+      margin: 39px auto 70px;
+    }
+
+    .profile-heading {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .profile-avatar {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      flex: 0 0 52px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .profile-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .role-badge {
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: #2454c6;
+      font-size: 9px;
+      font-weight: 650;
+    }
+
+    .member-since { color: var(--muted); font-size: 11px; }
+    .sign-out { margin-left: auto; }
+
+    .panel {
+      margin-bottom: 18px;
+      padding: 17px 19px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .panel h2 { margin: 0 0 15px; font-size: 13px; font-weight: 700; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 12px;
+    }
+
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .field input {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid #d5dfec;
+      border-radius: 7px;
+      outline: none;
+      background: #fff;
+      color: #29364e;
+      font-size: 11px;
+    }
+
+    .field input:focus { border-color: #83a9ff; box-shadow: 0 0 0 2px #e8f0ff; }
+    .field input::placeholder { color: #9aabc2; }
+    .panel-actions { margin-top: 14px; }
+
+    .button {
+      min-height: 36px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      color: #26344c;
+      font-size: 10px;
+      font-weight: 650;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #f7f9fc; }
+    .button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+
+    .site-footer {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #edf1f6;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .footer-inner {
+      width: min(calc(100% - 48px), 984px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 auto;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    @media (max-width: 640px) {
+      .nav-inner { width: calc(100% - 28px); gap: 15px; }
+      .main-nav, .account-nav { gap: 12px; }
+      .main-nav a, .account-nav a { font-size: 10px; }
+      main { width: calc(100% - 28px); margin-top: 26px; }
+      .profile-heading { flex-wrap: wrap; }
+      .sign-out { margin-left: auto; }
+      .footer-inner { width: calc(100% - 28px); }
+    }
+
+    @media (max-width: 460px) {
+      .site-header { height: auto; min-height: 55px; }
+      .nav-inner { min-height: 55px; width: calc(100% - 20px); gap: 9px; }
+      .brand { gap: 5px; font-size: 10px; }
+      .brand-mark { width: 22px; height: 22px; flex-basis: 22px; }
+      .brand-mark svg { width: 13px; height: 13px; }
+      .main-nav, .account-nav { gap: 8px; }
+      .main-nav a, .account-nav a { font-size: 8px; }
+      .account-nav { gap: 8px; }
+      .account-nav a:first-child { display: none; }
+      .user-avatar { width: 24px; height: 24px; font-size: 8px; }
+      main { width: calc(100% - 24px); margin-top: 22px; }
+      .profile-heading { gap: 10px; margin-bottom: 20px; }
+      .profile-avatar { width: 44px; height: 44px; flex-basis: 44px; font-size: 14px; }
+      h1 { font-size: 21px; }
+      .member-since { font-size: 9px; }
+      .panel { padding: 14px 12px; }
+      .field-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+      .field.wide { grid-column: auto; }
+      .footer-inner { width: calc(100% - 24px); align-items: flex-start; flex-direction: column; justify-content: center; padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg></span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#">Buy</a><a href="#">Rent</a></nav>
+      <nav class="account-nav" aria-label="Account navigation">
+        <a href="/buyer/favorites">Saved</a><a href="/buyer/activity">My activity</a><a class="user-avatar" href="/buyer/profile" aria-label="Emma Johnson account">EJ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="profile-heading">
+      <div class="profile-avatar" aria-hidden="true">EJ</div>
+      <div>
+        <div class="profile-title-row">
+          <h1>Emma Johnson</h1>
+          <span class="role-badge">Buyer / Tenant</span>
+          <span class="member-since">Member since November 2026</span>
+        </div>
+      </div>
+      <a class="button sign-out" href="#">Sign out</a>
+    </header>
+
+    <section class="panel" aria-labelledby="personal-details-heading">
+      <h2 id="personal-details-heading">Personal details</h2>
+      <form action="#" method="post">
+        <div class="field-grid">
+          <div class="field">
+            <label for="full-name">Full name</label>
+            <input id="full-name" name="fullName" type="text" value="Emma Johnson" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" value="09 555 010 303" autocomplete="tel" required />
+          </div>
+          <div class="field wide">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" value="emma@example.com" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="panel-actions"><button class="button button-primary" type="submit">Save changes</button></div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="password-heading">
+      <h2 id="password-heading">Change password</h2>
+      <form action="#" method="post">
+        <div class="field-grid">
+          <div class="field">
+            <label for="current-password">Current password</label>
+            <input id="current-password" name="currentPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <div class="field">
+            <label for="new-password">New password</label>
+            <input id="new-password" name="newPassword" type="password" placeholder="At least 8 characters" minlength="8" autocomplete="new-password" required />
+          </div>
+        </div>
+        <div class="panel-actions"><button class="button" type="submit">Update password</button></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 Keystone Estates</span>
+      <nav class="footer-links" aria-label="Footer navigation"><a href="#">Buy</a><span>·</span><a href="#">Rent</a><span>·</span><a href="#">Sell</a><span>·</span><a href="#">Help</a><span>·</span><a href="#">Contact</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

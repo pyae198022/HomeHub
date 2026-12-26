@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review property | Keystone Estates Admin</title>
+  <style>
+    :root {
+      --page: #f7f9fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --yellow: #a16207;
+      --yellow-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, textarea { font: inherit; }
+
+    .sidebar {
+      width: 198px;
+      min-height: 100vh;
+      display: flex;
+      flex: 0 0 198px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 11px 12px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 22px;
+      color: #1b2942;
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      flex: 0 0 27px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; }
+    .brand-name span { color: var(--blue); }
+    .nav-list { display: grid; gap: 3px; }
+
+    .nav-item {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      color: #334155;
+      font-size: 11px;
+    }
+
+    .nav-item:hover { background: #f7f9fc; }
+    .nav-item.active { background: #eff5ff; color: var(--blue); font-weight: 650; }
+    .nav-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: #c7d2e2; }
+    .active .nav-dot { background: var(--blue); }
+    .nav-label { flex: 1; }
+
+    .nav-count {
+      min-width: 15px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px 2px;
+      border-top: 1px solid #edf1f6;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .admin-name { font-size: 10px; font-weight: 650; }
+    .admin-role { color: var(--muted); font-size: 9px; }
+
+    .workspace {
+      width: calc(100% - 198px);
+      min-width: 0;
+      padding: 25px 32px 32px;
+    }
+
+    .content { width: min(100%, 890px); margin: 0 auto; }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 7px;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 19px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .pending-badge {
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      font-size: 9px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .review-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(255px, .85fr);
+      align-items: start;
+      gap: 22px;
+    }
+
+    .property-card,
+    .action-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .property-card { padding: 17px 19px; }
+
+    .gallery {
+      height: 209px;
+      display: grid;
+      grid-template-columns: minmax(0, 2.05fr) minmax(100px, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .gallery-main,
+    .gallery-small {
+      overflow: hidden;
+      border-radius: 7px;
+      background: #fde68a;
+    }
+
+    .gallery-side { min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 8px; }
+    .gallery-small:first-child { background: #7dd3fc; }
+    .gallery-small:last-child { background: #93c5fd; }
+    .gallery svg { display: block; width: 100%; height: 100%; }
+
+    .property-card h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .address { margin: 4px 0 11px; color: var(--muted); font-size: 11px; }
+
+    .property-facts { margin: 0; border-top: 1px solid #e8eef5; }
+
+    .fact-row {
+      min-height: 35px;
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #edf1f6;
+      font-size: 10px;
+    }
+
+    .fact-row dt { color: var(--muted); }
+    .fact-row dd { margin: 0; font-weight: 650; }
+    .description { margin: 11px 0 0; color: #43516a; font-size: 11px; line-height: 1.55; }
+    .review-actions { display: grid; gap: 15px; }
+    .action-card { padding: 15px 17px 16px; }
+    .action-card h2 { margin: 0; font-size: 13px; font-weight: 700; }
+    .action-help { margin: 3px 0 11px; color: var(--muted); font-size: 10px; }
+
+    .button {
+      min-height: 35px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #26344c;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #f7f9fc; }
+    .button-primary { width: 100%; border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+    .button-reject { width: 100%; border-color: #fecaca; color: var(--red); }
+    .button-reject:hover { background: #fff5f5; }
+
+    .reason-options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+
+    .reason-option { position: relative; cursor: pointer; }
+    .reason-option input { position: absolute; opacity: 0; }
+
+    .reason-option span {
+      min-height: 29px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #26344c;
+      font-size: 9px;
+      font-weight: 550;
+    }
+
+    .reason-option input:checked + span { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .reason-option input:focus-visible + span { outline: 2px solid #83a9ff; outline-offset: 2px; }
+
+    .note-label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 9px;
+      font-weight: 650;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 88px;
+      display: block;
+      margin-bottom: 11px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      color: var(--ink);
+      font-size: 10px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    textarea:focus { border-color: #83a9ff; box-shadow: 0 0 0 2px #e8f0ff; }
+    textarea::placeholder { color: #9aabc2; }
+
+    @media (max-width: 950px) {
+      .sidebar { width: 170px; flex-basis: 170px; }
+      .workspace { width: calc(100% - 170px); padding: 22px 20px; }
+      .review-grid { grid-template-columns: minmax(0, 1fr) minmax(235px, .8fr); gap: 14px; }
+      .property-card { padding: 14px; }
+      .gallery { height: 185px; }
+    }
+
+    @media (max-width: 700px) {
+      .sidebar { width: 54px; flex-basis: 54px; padding: 15px 6px 10px; }
+      .workspace { width: calc(100% - 54px); padding: 18px 12px 24px; }
+      .brand { justify-content: center; padding: 0 0 18px; }
+      .brand-name, .nav-label, .nav-count, .profile-info { display: none; }
+      .nav-item { justify-content: center; padding: 7px; }
+      .admin-profile { justify-content: center; padding: 8px 0 0; }
+      .review-grid { grid-template-columns: minmax(0, 1fr); }
+      .review-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review-actions .action-card:first-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 430px) {
+      .workspace { padding-right: 8px; padding-left: 8px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .property-card { padding: 10px; }
+      .gallery { height: 165px; grid-template-columns: minmax(0, 1.7fr) minmax(75px, 1fr); gap: 5px; }
+      .gallery-side { gap: 5px; }
+      .fact-row { grid-template-columns: 78px 1fr; }
+      .review-actions { grid-template-columns: minmax(0, 1fr); }
+      .review-actions .action-card:first-child { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="/admin/dashboard" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="nav-list" aria-label="Admin navigation">
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></a>
+        <a class="nav-item active" th:href="@{/admin/properties}"><span class="nav-dot"></span><span class="nav-label">Properties</span><span class="nav-count">2</span></a>
+        <a class="nav-item" th:href="@{/admin/reports/properties}"><span class="nav-dot"></span><span class="nav-label">Reports</span><span class="nav-count">2</span></a>
+        <a class="nav-item" th:href="@{/admin/users}"><span class="nav-dot"></span><span class="nav-label">Users</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Settings</span></a>
+      </nav>
+    </div>
+    <div class="admin-profile">
+      <div class="avatar">SA</div>
+      <div class="profile-info"><div class="admin-name">Site Administrator</div><div class="admin-role">Admin</div></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="content">
+      <a class="back-link" href="/admin/properties">&larr; All properties</a>
+      <header class="page-heading">
+        <div>
+          <h1>Review property</h1>
+          <p class="subtitle">Check the details, then approve or reject.</p>
+        </div>
+        <span class="pending-badge">Pending · submitted 2 days ago</span>
+      </header>
+
+      <div class="review-grid">
+        <article class="property-card">
+          <div class="gallery" aria-label="Property photos">
+            <div class="gallery-main" role="img" aria-label="Renovated townhouse exterior">
+              <svg viewBox="0 0 500 300" preserveAspectRatio="xMidYMid slice">
+                <defs><linearGradient id="house-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84f"/><stop offset="1" stop-color="#fff2b4"/></linearGradient></defs>
+                <rect width="500" height="300" fill="url(#house-sky)"/>
+                <path d="M0 210 115 145l110 65v90H0z" fill="#8fb9a0"/>
+                <path d="m280 194 98-62 122 62v106H280z" fill="#92b79e"/>
+                <rect x="95" y="153" width="310" height="132" fill="#fff"/>
+                <path d="M82 152h338v18H82z" fill="#23364d"/>
+                <rect x="165" y="105" width="168" height="51" fill="#f4f8ff"/>
+                <path d="M151 101h196v10H151z" fill="#27364c"/>
+                <rect x="121" y="190" width="96" height="55" fill="#bedbff"/>
+                <rect x="242" y="190" width="96" height="55" fill="#bedbff"/>
+                <rect y="282" width="500" height="18" fill="#14796f"/>
+              </svg>
+            </div>
+            <div class="gallery-side">
+              <div class="gallery-small" role="img" aria-label="Rear of townhouse">
+                <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice">
+                  <rect width="220" height="140" fill="#83d1f3"/><path d="M0 112 54 81l55 31v28H0zm122 0 40-29 58 30v27h-98z" fill="#82b89a"/><rect x="39" y="63" width="141" height="69" fill="#fff"/><path d="M30 62h160v9H30z" fill="#334155"/><rect x="91" y="39" width="48" height="24" fill="#edf4ff"/><path d="M84 36h62v6H84z" fill="#334155"/><rect x="56" y="80" width="43" height="28" fill="#b9d8ff"/><rect x="119" y="80" width="43" height="28" fill="#b9d8ff"/>
+                </svg>
+              </div>
+              <div class="gallery-small" role="img" aria-label="House in a garden">
+                <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid slice">
+                  <rect width="220" height="140" fill="#93c5fd"/><path d="M0 103 51 76l49 27v37H0zm121 0 48-29 51 30v36h-99z" fill="#8caf7a"/><rect x="57" y="54" width="108" height="74" fill="#fff"/><path d="m43 56 68-43 69 43z" fill="#203d82"/><rect x="72" y="69" width="28" height="25" fill="#b9ddff"/><rect x="120" y="69" width="28" height="25" fill="#b9ddff"/><rect x="101" y="89" width="19" height="39" fill="#f59e0b"/><rect y="130" width="220" height="10" fill="#43823d"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <h2>Renovated Townhouse</h2>
+          <p class="address">7 Thiri Yadanar Road, Zabuthiri Township, Naypyidaw Union Territory</p>
+          <dl class="property-facts">
+            <div class="fact-row"><dt>Listed</dt><dd>For sale</dd></div>
+            <div class="fact-row"><dt>Price</dt><dd>MMK 398,000,000 (3,980 lakhs)</dd></div>
+            <div class="fact-row"><dt>Type</dt><dd>House · 3 bed · 2.5 bath · 1,900 sq ft</dd></div>
+            <div class="fact-row"><dt>Seller</dt><dd>Sarah Mitchell · 6 properties · member since Nov 2026</dd></div>
+          </dl>
+          <p class="description">Fully renovated three-storey townhouse with a rooftop terrace, new kitchen and secure parking.</p>
+        </article>
+
+        <aside class="review-actions">
+          <section class="action-card">
+            <h2>Approve</h2>
+            <p class="action-help">The property goes live and the seller is notified.</p>
+            <button class="button button-primary" type="button">Approve property</button>
+          </section>
+
+          <section class="action-card">
+            <h2>Reject</h2>
+            <p class="action-help">The seller sees your reason and can fix and resubmit.</p>
+            <form action="#" method="post">
+              <div class="reason-options" role="radiogroup" aria-label="Rejection reason">
+                <label class="reason-option"><input type="radio" name="reason" value="missing-photos" checked /><span>Missing photos</span></label>
+                <label class="reason-option"><input type="radio" name="reason" value="wrong-price" /><span>Wrong price</span></label>
+                <label class="reason-option"><input type="radio" name="reason" value="duplicate" /><span>Duplicate</span></label>
+                <label class="reason-option"><input type="radio" name="reason" value="incomplete-details" /><span>Incomplete details</span></label>
+                <label class="reason-option"><input type="radio" name="reason" value="other" /><span>Other</span></label>
+              </div>
+              <label class="note-label" for="seller-note">Note to the seller</label>
+              <textarea id="seller-note" name="sellerNote">Please add at least three clear photos of the interior.</textarea>
+              <button class="button button-reject" type="submit">Reject property</button>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

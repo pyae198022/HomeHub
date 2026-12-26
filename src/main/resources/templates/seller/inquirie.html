@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inquiries | Keystone Estates</title>
+  <style>
+    :root {
+      --page: #f7f9fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --green-soft: #dcfce7;
+      --yellow: #a16207;
+      --yellow-soft: #fef3c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, textarea { font: inherit; }
+
+    .sidebar {
+      width: 198px;
+      min-height: 100vh;
+      display: flex;
+      flex: 0 0 198px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 11px 12px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 22px;
+      color: #1b2942;
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      flex: 0 0 27px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; }
+    .brand-name span { color: var(--blue); }
+    .nav-list { display: grid; gap: 3px; }
+
+    .nav-item {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      color: #334155;
+      font-size: 11px;
+    }
+
+    .nav-item:hover { background: #f7f9fc; }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 650; }
+    .nav-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: #c7d2e2; }
+    .active .nav-dot { background: var(--blue); }
+    .nav-label { flex: 1; }
+
+    .nav-count {
+      min-width: 15px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .seller-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px 2px;
+      border-top: 1px solid #edf1f6;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .seller-name { font-size: 10px; font-weight: 650; }
+    .seller-role { color: var(--muted); font-size: 9px; }
+
+    .workspace {
+      width: calc(100% - 198px);
+      min-width: 0;
+      padding: 25px 32px 32px;
+    }
+
+    .content { width: min(100%, 890px); margin: 0 auto; }
+
+    .page-header { margin-bottom: 19px; }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .inbox {
+      min-height: 496px;
+      display: grid;
+      grid-template-columns: 304px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .conversation-sidebar {
+      min-width: 0;
+      border-right: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .filters {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #edf1f6;
+    }
+
+    .filter {
+      min-height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #24314a;
+      font-size: 10px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .filter.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    .conversation {
+      width: 100%;
+      min-height: 59px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: 0;
+      border-bottom: 1px solid #edf1f6;
+      background: #fff;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .conversation.selected {
+      border-left: 2px solid var(--blue);
+      background: #f1f6ff;
+    }
+
+    .conversation-avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .conversation-main { min-width: 0; flex: 1; }
+    .conversation-top { display: flex; align-items: center; gap: 7px; }
+    .conversation-name { font-size: 11px; font-weight: 700; }
+
+    .status {
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-size: 8px;
+      font-weight: 650;
+    }
+
+    .status-new { background: var(--yellow-soft); color: var(--yellow); }
+    .status-replied { background: var(--green-soft); color: var(--green); }
+    .conversation-property {
+      overflow: hidden;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .conversation-time {
+      align-self: flex-start;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .message-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 19px 22px;
+    }
+
+    .message-header {
+      min-height: 54px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 15px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid #e8eef5;
+    }
+
+    .contact {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .contact .conversation-avatar { width: 33px; height: 33px; flex-basis: 33px; }
+    .contact-name { font-size: 11px; font-weight: 700; }
+    .contact-details { margin-top: 1px; color: var(--muted); font-size: 9px; }
+
+    .property-summary {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .property-image {
+      width: 51px;
+      height: 38px;
+      flex: 0 0 51px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #93c5fd;
+    }
+
+    .property-image svg { display: block; width: 100%; height: 100%; }
+    .property-title { font-size: 10px; font-weight: 650; white-space: nowrap; }
+    .property-price { margin-top: 2px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+
+    .viewing-notice {
+      margin: 15px 0 11px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #fff3c4;
+      color: #273248;
+      font-size: 10px;
+    }
+
+    .message-bubble {
+      width: min(100%, 416px);
+      padding: 10px 13px;
+      border-radius: 7px;
+      background: #f6f8fb;
+    }
+
+    .message-meta {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .message-text { margin: 0; font-size: 11px; line-height: 1.5; }
+
+    .reply-form { margin-top: auto; padding-top: 18px; }
+
+    .reply-form label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .reply-form textarea {
+      width: 100%;
+      min-height: 88px;
+      display: block;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      outline: none;
+      color: var(--ink);
+      font-size: 11px;
+      resize: vertical;
+    }
+
+    .reply-form textarea::placeholder { color: #9aabc2; }
+    .reply-form textarea:focus { border-color: #83a9ff; box-shadow: 0 0 0 2px #e8f0ff; }
+    .reply-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+
+    .button {
+      min-height: 34px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #24314a;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+
+    @media (max-width: 920px) {
+      .sidebar { width: 170px; flex-basis: 170px; }
+      .workspace { width: calc(100% - 170px); padding: 22px 20px; }
+      .inbox { grid-template-columns: 255px minmax(0, 1fr); }
+      .message-panel { padding: 16px; }
+      .property-title { white-space: normal; }
+    }
+
+    @media (max-width: 680px) {
+      .sidebar { width: 54px; flex-basis: 54px; padding: 15px 6px 10px; }
+      .workspace { width: calc(100% - 54px); padding: 18px 12px; }
+      .brand { justify-content: center; padding: 0 0 18px; }
+      .brand-name, .nav-label, .nav-count, .profile-info { display: none; }
+      .nav-item { justify-content: center; padding: 7px; }
+      .seller-profile { justify-content: center; padding: 8px 0 0; }
+      .inbox { grid-template-columns: minmax(0, 1fr); }
+      .conversation-sidebar { border-right: 0; border-bottom: 1px solid var(--border); }
+      .conversation { min-height: 52px; }
+      .message-panel { min-height: 410px; padding: 14px; }
+      .message-header { flex-wrap: wrap; }
+      .property-summary { margin-left: 43px; }
+      .reply-form { margin-top: 35px; }
+    }
+
+    @media (max-width: 400px) {
+      .workspace { padding-right: 8px; padding-left: 8px; }
+      .filters { gap: 4px; padding-right: 8px; padding-left: 8px; }
+      .filter { padding: 0 8px; }
+      .message-panel { padding: 11px; }
+      .property-title { font-size: 9px; }
+      .property-price { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="/seller/dashboard" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="nav-list" aria-label="Seller navigation">
+        <a class="nav-item" th:href="@{/seller/dashboard}"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></a>
+        <a class="nav-item" th:href="@{/seller/propert/list}"><span class="nav-dot"></span><span class="nav-label">My listings</span></a>
+        <a class="nav-item active" th:href="@{/seller/inquiries}"><span class="nav-dot"></span><span class="nav-label">Inquiries</span><span class="nav-count">1</span></a>
+        <a class="nav-item" th:href="@{/seller/applications}"><span class="nav-dot"></span><span class="nav-label">Applications</span><span class="nav-count">1</span></a>
+        <a class="nav-item" th:href="@{/seller/appoinment}"><span class="nav-dot"></span><span class="nav-label">Viewings</span><span class="nav-count">2</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Settings</span></a>
+      </nav>
+    </div>
+    <div class="seller-profile">
+      <div class="avatar">SM</div>
+      <div class="profile-info"><div class="seller-name">Sarah Mitchell</div><div class="seller-role">Seller</div></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="content">
+      <header class="page-header">
+        <h1>Inquiries</h1>
+        <p class="subtitle">1 waiting for your reply.</p>
+      </header>
+
+      <section class="inbox" aria-label="Buyer inquiries">
+        <div class="conversation-sidebar">
+          <div class="filters" aria-label="Filter conversations">
+            <button class="filter active" type="button">All 2</button>
+            <button class="filter" type="button">Waiting 1</button>
+            <button class="filter" type="button">Replied 1</button>
+          </div>
+          <button class="conversation selected" type="button" aria-current="true">
+            <span class="conversation-avatar">EJ</span>
+            <span class="conversation-main">
+              <span class="conversation-top"><span class="conversation-name">Emma Johnson</span><span class="status status-new">New</span></span>
+              <span class="conversation-property">Sunny Family Home with Garden</span>
+            </span>
+            <span class="conversation-time">2 days ago</span>
+          </button>
+          <button class="conversation" type="button">
+            <span class="conversation-avatar">KT</span>
+            <span class="conversation-main">
+              <span class="conversation-top"><span class="conversation-name">Ko Thura</span><span class="status status-replied">Replied</span></span>
+              <span class="conversation-property">Modern Downtown Apartment</span>
+            </span>
+            <span class="conversation-time">1 week ago</span>
+          </button>
+        </div>
+
+        <div class="message-panel">
+          <header class="message-header">
+            <div class="contact">
+              <span class="conversation-avatar">EJ</span>
+              <div>
+                <div class="contact-name">Emma Johnson</div>
+                <div class="contact-details">emma@example.com · 09 555 010 303</div>
+              </div>
+            </div>
+            <a class="property-summary" href="#">
+              <span class="property-image" aria-hidden="true">
+                <svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#93c5fd"/><rect y="35" width="64" height="11" fill="#348947"/><path d="M7 22 32 7l25 15z" fill="#1e3a8a"/><rect x="13" y="22" width="38" height="19" fill="#fff"/><rect x="18" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="37" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="29" y="29" width="7" height="12" fill="#f59e0b"/></svg>
+              </span>
+              <span>
+                <span class="property-title">Sunny Family Home with Garden</span>
+                <span class="property-price">MMK 485,000,000 (4,850 lakhs)</span>
+              </span>
+            </a>
+          </header>
+
+          <div class="viewing-notice"><strong>Emma also booked a viewing:</strong> Sunday 21 December, 13:00 · see Viewings</div>
+
+          <article class="message-bubble">
+            <div class="message-meta">Emma · 2 days ago</div>
+            <p class="message-text">Hi, is this home still available? I would love to arrange a viewing this weekend.</p>
+          </article>
+
+          <form class="reply-form" action="#" method="post">
+            <label for="reply">Your reply</label>
+            <textarea id="reply" name="reply" placeholder="Write a reply to Emma" required></textarea>
+            <div class="reply-actions">
+              <button class="button button-primary" type="submit">Send reply</button>
+              <button class="button" type="button">Mark as closed</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

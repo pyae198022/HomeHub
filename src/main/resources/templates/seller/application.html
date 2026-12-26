@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rental applications | Keystone Estates</title>
+  <style>
+    :root {
+      --page: #f7f9fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --green-soft: #dcfce7;
+      --yellow: #a16207;
+      --yellow-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .sidebar {
+      width: 198px;
+      min-height: 100vh;
+      display: flex;
+      flex: 0 0 198px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 11px 12px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 22px;
+      color: #1b2942;
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      flex: 0 0 27px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; }
+    .brand-name span { color: var(--blue); }
+    .nav-list { display: grid; gap: 3px; }
+
+    .nav-item {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      color: #334155;
+      font-size: 11px;
+    }
+
+    .nav-item:hover { background: #f7f9fc; }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 650; }
+    .nav-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: #c7d2e2; }
+    .active .nav-dot { background: var(--blue); }
+    .nav-label { flex: 1; }
+
+    .nav-count {
+      min-width: 15px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .seller-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px 2px;
+      border-top: 1px solid #edf1f6;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .seller-name { font-size: 10px; font-weight: 650; }
+    .seller-role { color: var(--muted); font-size: 9px; }
+
+    .workspace {
+      width: calc(100% - 198px);
+      min-width: 0;
+      padding: 25px 32px 32px;
+    }
+
+    .content { width: min(100%, 890px); margin: 0 auto; }
+    .page-header { margin-bottom: 19px; }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .application-inbox {
+      min-height: 529px;
+      display: grid;
+      grid-template-columns: 304px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .applicant-list {
+      min-width: 0;
+      border-right: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .filters {
+      min-height: 53px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #edf1f6;
+    }
+
+    .filter {
+      min-height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #24314a;
+      font-size: 10px;
+      font-weight: 550;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    .applicant {
+      width: 100%;
+      min-height: 59px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: 0;
+      border-bottom: 1px solid #edf1f6;
+      background: #fff;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .applicant.selected {
+      border-left: 2px solid var(--blue);
+      background: #f1f6ff;
+    }
+
+    .applicant-avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .applicant-main { min-width: 0; flex: 1; }
+    .applicant-top { display: flex; align-items: center; gap: 7px; }
+    .applicant-name { font-size: 11px; font-weight: 700; }
+
+    .status {
+      padding: 3px 6px;
+      border-radius: 5px;
+      font-size: 8px;
+      font-weight: 650;
+    }
+
+    .status-new { background: var(--yellow-soft); color: var(--yellow); }
+    .status-approved { background: var(--green-soft); color: var(--green); }
+    .applicant-property {
+      overflow: hidden;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .applicant-time {
+      align-self: flex-start;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .application-detail {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 19px 22px;
+    }
+
+    .detail-header {
+      min-height: 54px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 15px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid #e8eef5;
+    }
+
+    .applicant-contact {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .contact-name { font-size: 11px; font-weight: 700; }
+    .contact-detail { margin-top: 1px; color: var(--muted); font-size: 9px; }
+
+    .property-summary {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .property-image {
+      width: 51px;
+      height: 38px;
+      flex: 0 0 51px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #bae6fd;
+    }
+
+    .property-image svg { display: block; width: 100%; height: 100%; }
+    .property-name { font-size: 10px; font-weight: 650; white-space: nowrap; }
+    .property-rent { margin-top: 2px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .detail-item {
+      min-height: 57px;
+      display: flex;
+      justify-content: center;
+      flex-direction: column;
+      padding: 9px 12px;
+      border: 1px solid #e3eaf3;
+      border-radius: 8px;
+    }
+
+    .detail-label { color: var(--muted); font-size: 9px; }
+    .detail-value { margin-top: 1px; font-size: 11px; font-weight: 650; }
+
+    .section-label {
+      display: block;
+      margin: 16px 0 7px;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .message-box {
+      margin: 0;
+      padding: 11px 13px;
+      border-radius: 7px;
+      background: #f6f8fb;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .documents { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .document-link {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #26344c;
+      font-size: 10px;
+      font-weight: 550;
+    }
+
+    .document-link:hover { background: #f7f9fc; }
+
+    .decision-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid #e8eef5;
+    }
+
+    .button {
+      min-height: 35px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #24314a;
+      font-size: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+    .button-reject { border-color: #fecaca; color: var(--red); }
+    .button-reject:hover { background: #fff5f5; }
+    .button-message { margin-left: auto; }
+
+    @media (max-width: 920px) {
+      .sidebar { width: 170px; flex-basis: 170px; }
+      .workspace { width: calc(100% - 170px); padding: 22px 20px; }
+      .application-inbox { grid-template-columns: 255px minmax(0, 1fr); }
+      .application-detail { padding: 16px; }
+      .property-name { white-space: normal; }
+      .detail-grid { gap: 8px; }
+    }
+
+    @media (max-width: 680px) {
+      .sidebar { width: 54px; flex-basis: 54px; padding: 15px 6px 10px; }
+      .workspace { width: calc(100% - 54px); padding: 18px 12px; }
+      .brand { justify-content: center; padding: 0 0 18px; }
+      .brand-name, .nav-label, .nav-count, .profile-info { display: none; }
+      .nav-item { justify-content: center; padding: 7px; }
+      .seller-profile { justify-content: center; padding: 8px 0 0; }
+      .application-inbox { grid-template-columns: minmax(0, 1fr); }
+      .applicant-list { border-right: 0; border-bottom: 1px solid var(--border); }
+      .application-detail { min-height: 480px; padding: 14px; }
+      .detail-header { flex-wrap: wrap; }
+      .property-summary { margin-left: 41px; }
+    }
+
+    @media (max-width: 420px) {
+      .workspace { padding-right: 8px; padding-left: 8px; }
+      .filters { gap: 4px; padding-right: 8px; padding-left: 8px; }
+      .filter { padding: 0 8px; }
+      .application-detail { padding: 11px; }
+      .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .decision-actions { flex-wrap: wrap; }
+      .button-message { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="/seller/dashboard" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="nav-list" aria-label="Seller navigation">
+        <a class="nav-item" th:href="@{/seller/dashboard}"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></a>
+        <a class="nav-item" th:href="@{/seller/propert/list}"><span class="nav-dot"></span><span class="nav-label">My listings</span></a>
+        <a class="nav-item" th:href="@{/seller/inquiries}"><span class="nav-dot"></span><span class="nav-label">Inquiries</span><span class="nav-count">1</span></a>
+        <a class="nav-item active" th:href="@{/seller/applications}"><span class="nav-dot"></span><span class="nav-label">Applications</span><span class="nav-count">1</span></a>
+        <a class="nav-item" th:href="@{/seller/appoinment}"><span class="nav-dot"></span><span class="nav-label">Viewings</span><span class="nav-count">2</span></a>
+        <a class="nav-item" th:href="@{#}"><span class="nav-dot"></span><span class="nav-label">Settings</span></a>
+      </nav>
+    </div>
+    <div class="seller-profile">
+      <div class="avatar">SM</div>
+      <div class="profile-info"><div class="seller-name">Sarah Mitchell</div><div class="seller-role">Seller</div></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="content">
+      <header class="page-header">
+        <h1>Rental applications</h1>
+        <p class="subtitle">1 application is waiting for your decision.</p>
+      </header>
+
+      <section class="application-inbox" aria-label="Rental applications">
+        <div class="applicant-list">
+          <div class="filters" aria-label="Filter applications">
+            <button class="filter active" type="button">All 2</button>
+            <button class="filter" type="button">To review 1</button>
+            <button class="filter" type="button">Decided 1</button>
+          </div>
+          <button class="applicant selected" type="button" aria-current="true">
+            <span class="applicant-avatar">KT</span>
+            <span class="applicant-main">
+              <span class="applicant-top"><span class="applicant-name">Ko Thura</span><span class="status status-new">New</span></span>
+              <span class="applicant-property">Modern Downtown Apartment</span>
+            </span>
+            <span class="applicant-time">Yesterday</span>
+          </button>
+          <button class="applicant" type="button">
+            <span class="applicant-avatar">EJ</span>
+            <span class="applicant-main">
+              <span class="applicant-top"><span class="applicant-name">Emma Johnson</span><span class="status status-approved">Approved</span></span>
+              <span class="applicant-property">Lakeside Studio Apartment</span>
+            </span>
+            <span class="applicant-time">2 weeks ago</span>
+          </button>
+        </div>
+
+        <div class="application-detail">
+          <header class="detail-header">
+            <div class="applicant-contact">
+              <span class="applicant-avatar">KT</span>
+              <div>
+                <div class="contact-name">Ko Thura</div>
+                <div class="contact-detail">kothura@example.com · 09 555 010 404</div>
+              </div>
+            </div>
+            <a class="property-summary" href="#">
+              <span class="property-image" aria-hidden="true">
+                <svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#7fc4f3"/><rect y="36" width="64" height="10" fill="#64748b"/><path d="M0 33 18 22l14 12v2H0z" fill="#93a9c1"/><rect x="25" y="4" width="24" height="38" fill="#f8fbff"/><rect x="49" y="16" width="12" height="26" fill="#d9e7f7"/><path d="M29 9h5v5h-5zm8 0h5v5h-5zm-8 8h5v5h-5zm8 0h5v5h-5zm-8 8h5v5h-5zm8 0h5v5h-5z" fill="#60a0f5"/></svg>
+              </span>
+              <span>
+                <span class="property-name">Modern Downtown Apartment</span>
+                <span class="property-rent">MMK 2,400,000 (24 lakhs) / month</span>
+              </span>
+            </a>
+          </header>
+
+          <section class="detail-grid" aria-label="Application details">
+            <div class="detail-item"><span class="detail-label">Move-in date</span><span class="detail-value">1 January 2027</span></div>
+            <div class="detail-item"><span class="detail-label">Lease length</span><span class="detail-value">12 months</span></div>
+            <div class="detail-item"><span class="detail-label">People moving in</span><span class="detail-value">2</span></div>
+            <div class="detail-item"><span class="detail-label">Occupation</span><span class="detail-value">Software engineer</span></div>
+            <div class="detail-item"><span class="detail-label">Monthly income</span><span class="detail-value">MMK 7,500,000</span></div>
+            <div class="detail-item"><span class="detail-label">Rent to income</span><span class="detail-value">32%</span></div>
+          </section>
+
+          <section>
+            <h2 class="section-label">Message</h2>
+            <p class="message-box">We are a couple working downtown and would like a long-term lease.</p>
+          </section>
+
+          <section>
+            <h2 class="section-label">Documents</h2>
+            <div class="documents">
+              <a class="document-link" href="#">ID card.pdf</a>
+              <a class="document-link" href="#">Income letter.pdf</a>
+            </div>
+          </section>
+
+          <div class="decision-actions">
+            <button class="button button-primary" type="button">Approve application</button>
+            <button class="button button-reject" type="button">Reject</button>
+            <button class="button button-message" type="button">Message applicant</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

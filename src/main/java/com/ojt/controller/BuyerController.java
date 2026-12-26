@@ -14,4 +14,19 @@ public class BuyerController {
     public Resource dashboard() {
         return new ClassPathResource("templates/buyer/dashboard.htm");
     }
+
+    @GetMapping("/buyer/activity")
+    public String activity() {
+        return "buyer/activity";
+    }
+
+    @GetMapping("/buyer/favorites")
+    public String favorites() {
+        return "buyer/buyerFavorites";
+    }
+
+    @GetMapping("/buyer/profile")
+    public String profile() {
+        return "buyer/buyerProfile";
+    }
 }

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add a property | Keystone Estates</title>
+  <style>
+    :root {
+      --page: #f7f9fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --shadow: 0 1px 2px rgba(15, 23, 42, .035);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .sidebar {
+      width: 132px;
+      min-height: 100vh;
+      display: flex;
+      flex: 0 0 132px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 8px 10px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0 5px 17px;
+      color: #1b2942;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 19px;
+      height: 19px;
+      display: grid;
+      flex: 0 0 19px;
+      place-items: center;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .brand-name span {
+      color: var(--blue);
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 2px;
+    }
+
+    .nav-item {
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 7px;
+      border-radius: 5px;
+      color: #334155;
+      font-size: 9px;
+    }
+
+    .nav-item:hover {
+      background: #f7f9fc;
+    }
+
+    .nav-item.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 650;
+    }
+
+    .nav-dot {
+      width: 4px;
+      height: 4px;
+      flex: 0 0 4px;
+      border-radius: 1px;
+      background: #c7d2e2;
+    }
+
+    .active .nav-dot {
+      background: var(--blue);
+    }
+
+    .nav-label {
+      flex: 1;
+    }
+
+    .nav-count {
+      min-width: 11px;
+      padding: 1px 3px;
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 8px;
+      text-align: center;
+    }
+
+    .seller-profile {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px 2px;
+      border-top: 1px solid #edf1f6;
+    }
+
+    .avatar {
+      width: 23px;
+      height: 23px;
+      display: grid;
+      flex: 0 0 23px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .seller-name {
+      font-size: 8px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .seller-role {
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .workspace {
+      width: calc(100% - 132px);
+      min-width: 0;
+      padding: 18px 22px 24px;
+    }
+
+    .content {
+      width: min(100%, 594px);
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 5px;
+      color: var(--blue);
+      font-size: 8px;
+      font-weight: 550;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+
+    .subtitle {
+      margin: 3px 0 12px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 408px) minmax(145px, 171px);
+      align-items: start;
+      gap: 15px;
+    }
+
+    .property-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card,
+    .steps-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      padding: 10px 12px;
+    }
+
+    .card-title,
+    .steps-title {
+      margin: 0 0 8px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .listing-type {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .listing-choice {
+      min-height: 47px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .listing-choice:has(input:checked) {
+      border: 1.5px solid var(--blue);
+      background: #f6f9ff;
+      box-shadow: 0 0 0 1px rgba(40, 100, 237, .04);
+    }
+
+    .listing-choice input {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 10px;
+      margin: 2px 0 0;
+      accent-color: var(--blue);
+    }
+
+    .choice-title {
+      display: block;
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .choice-hint {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 7px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      min-width: 0;
+    }
+
+    .field.wide {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 7px;
+      font-weight: 650;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 25px;
+      padding: 5px 7px;
+      border: 1px solid #d6e0ed;
+      border-radius: 5px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 8px;
+    }
+
+    .field textarea {
+      min-height: 58px;
+      resize: vertical;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: #83a9ff;
+      box-shadow: 0 0 0 2px #e8f0ff;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #9aabc2;
+    }
+
+    .currency-hint {
+      display: block;
+      margin-top: 3px;
+      color: var(--blue);
+      font-size: 7px;
+    }
+
+    .photo-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .photo-heading .card-title {
+      margin-bottom: 8px;
+    }
+
+    .photo-count {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 7px;
+    }
+
+    .photo-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .photo-tile {
+      position: relative;
+      height: 60px;
+      overflow: hidden;
+      border: 1px solid #d8e2ef;
+      border-radius: 6px;
+      background: #e8f2ff;
+    }
+
+    .photo-tile svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .photo-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      background: #172033;
+      color: #fff;
+      font-size: 6px;
+      font-weight: 700;
+    }
+
+    .remove-photo {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 13px;
+      height: 13px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 4px;
+      background: #fff;
+      color: #526178;
+      font-size: 9px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .upload-tile {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2px;
+      padding: 5px;
+      border: 1px dashed #79a8ff;
+      border-radius: 6px;
+      background: #f7faff;
+      color: var(--blue);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .upload-tile strong {
+      font-size: 7px;
+      font-weight: 600;
+    }
+
+    .upload-tile span {
+      color: var(--muted);
+      font-size: 6px;
+    }
+
+    .upload-tile input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .upload-tile:focus-within {
+      outline: 2px solid #a8c5ff;
+      outline-offset: 2px;
+    }
+
+    .steps-card {
+      padding: 10px 11px;
+    }
+
+    .steps-title {
+      margin-bottom: 8px;
+    }
+
+    .steps-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 15px minmax(0, 1fr);
+      gap: 6px;
+      align-items: start;
+    }
+
+    .step-number {
+      width: 15px;
+      height: 15px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e2edff;
+      color: var(--blue);
+      font-size: 7px;
+      font-weight: 700;
+    }
+
+    .step strong {
+      display: block;
+      font-size: 7px;
+      font-weight: 700;
+    }
+
+    .step p {
+      margin: 1px 0 0;
+      color: var(--muted);
+      font-size: 7px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .button {
+      min-height: 28px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: #23314a;
+      font-size: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .button-primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .button-primary:hover {
+      border-color: #1d54d8;
+      background: #1d54d8;
+    }
+
+    @media (max-width: 650px) {
+      .sidebar {
+        width: 54px;
+        flex-basis: 54px;
+        padding-right: 6px;
+        padding-left: 6px;
+      }
+
+      .workspace {
+        width: calc(100% - 54px);
+        padding: 16px 14px 24px;
+      }
+
+      .brand {
+        justify-content: center;
+        padding-right: 0;
+        padding-left: 0;
+      }
+
+      .brand-name,
+      .nav-label,
+      .nav-count,
+      .profile-info {
+        display: none;
+      }
+
+      .nav-item {
+        justify-content: center;
+      }
+
+      .seller-profile {
+        justify-content: center;
+        padding-right: 0;
+        padding-left: 0;
+      }
+
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .steps-card {
+        order: 2;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .workspace {
+        padding-right: 10px;
+        padding-left: 10px;
+      }
+
+      .field-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .field.wide {
+        grid-column: 1 / -1;
+      }
+
+      .photo-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="#" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="nav-list" aria-label="Seller navigation">
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></a>
+        <a class="nav-item active" href="#"><span class="nav-dot"></span><span class="nav-label">My listings</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Inquiries</span><span class="nav-count">1</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Applications</span><span class="nav-count">1</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Viewings</span><span class="nav-count">2</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Settings</span></a>
+      </nav>
+    </div>
+    <div class="seller-profile">
+      <div class="avatar">SM</div>
+      <div class="profile-info">
+        <div class="seller-name">Sarah Mitchell</div>
+        <div class="seller-role">Seller</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="content">
+      <a class="back-link" href="#">&larr; My properties</a>
+      <h1>Add a property</h1>
+      <p class="subtitle">Fill in the details. You can edit them later.</p>
+
+      <div class="page-grid">
+        <form class="property-form" action="#" method="post" enctype="multipart/form-data">
+          <section class="card" aria-labelledby="listing-type-heading">
+            <h2 class="card-title" id="listing-type-heading">What do you want to do?</h2>
+            <div class="listing-type">
+              <label class="listing-choice">
+                <input type="radio" name="listingType" value="sale" />
+                <span>
+                  <span class="choice-title">Sell this property</span>
+                  <span class="choice-hint">Buyers send purchase inquiries</span>
+                </span>
+              </label>
+              <label class="listing-choice">
+                <input type="radio" name="listingType" value="rent" checked />
+                <span>
+                  <span class="choice-title">Rent it out</span>
+                  <span class="choice-hint">Tenants submit rental applications</span>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="basics-heading">
+            <h2 class="card-title" id="basics-heading">Basics</h2>
+            <div class="field-grid">
+              <div class="field wide">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" placeholder="e.g. Modern downtown apartment" required />
+              </div>
+              <div class="field">
+                <label for="property-type">Property type</label>
+                <select id="property-type" name="propertyType" required>
+                  <option>Apartment</option>
+                  <option>House</option>
+                  <option>Condo</option>
+                  <option>Townhouse</option>
+                  <option>Land</option>
+                  <option>Commercial</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="monthly-rent">Monthly rent (MMK)</label>
+                <input id="monthly-rent" name="monthlyRent" type="number" min="0" value="2400000" required />
+                <span class="currency-hint">= 24 lakhs per month</span>
+              </div>
+              <div class="field">
+                <label for="deposit">Deposit</label>
+                <select id="deposit" name="deposit">
+                  <option>1 month's rent</option>
+                  <option selected>2 months rent</option>
+                  <option>3 months rent</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lease">Minimum lease</label>
+                <select id="lease" name="minimumLease">
+                  <option>6 months</option>
+                  <option selected>12 months</option>
+                  <option>18 months</option>
+                  <option>24 months</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="available-date">Available from</label>
+                <input id="available-date" name="availableFrom" type="text" placeholder="Choose a date" onfocus="this.type='date'" />
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="location-heading">
+            <h2 class="card-title" id="location-heading">Location and details</h2>
+            <div class="field-grid">
+              <div class="field wide">
+                <label for="address">Street address</label>
+                <input id="address" name="address" type="text" placeholder="Street and number" required />
+              </div>
+              <div class="field">
+                <label for="region">State / Region</label>
+                <input id="region" name="region" type="text" value="Yangon Region" required />
+              </div>
+              <div class="field">
+                <label for="city">City</label>
+                <input id="city" name="city" type="text" value="Yangon" required />
+              </div>
+              <div class="field">
+                <label for="township">Township</label>
+                <input id="township" name="township" type="text" value="Kyauktada" required />
+              </div>
+              <div class="field">
+                <label for="bedrooms">Bedrooms</label>
+                <input id="bedrooms" name="bedrooms" type="number" min="0" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="bathrooms">Bathrooms</label>
+                <input id="bathrooms" name="bathrooms" type="number" min="0" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="area">Area (sq ft)</label>
+                <input id="area" name="area" type="number" min="0" placeholder="0" />
+              </div>
+              <div class="field wide">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" placeholder="Describe the property"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="photos-heading">
+            <div class="photo-heading">
+              <h2 class="card-title" id="photos-heading">Photos</h2>
+              <span class="photo-count">3 of 10 uploaded</span>
+            </div>
+            <div class="photo-list">
+              <div class="photo-tile" aria-label="Apartment exterior cover photo">
+                <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="100" height="60" fill="#88baff" /><path d="M0 40 28 26l26 14v20H0z" fill="#9aafc8" /><rect x="39" y="6" width="28" height="54" fill="#f8fbff" /><rect x="70" y="21" width="20" height="39" fill="#d9e7f7" /><path d="M44 12h6v6h-6zm10 0h6v6h-6zm-10 10h6v6h-6zm10 0h6v6h-6zm-10 10h6v6h-6zm10 0h6v6h-6zm-10 10h6v6h-6zm10 0h6v6h-6z" fill="#60a0f5" /><rect y="53" width="100" height="7" fill="#64748b" />
+                </svg>
+                <span class="photo-tag">Cover</span>
+                <button class="remove-photo" type="button" aria-label="Remove cover photo">&times;</button>
+              </div>
+              <div class="photo-tile" aria-label="House exterior photo">
+                <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="100" height="60" fill="#7bd1f2" /><rect y="43" width="100" height="17" fill="#1e9661" /><path d="M15 30 50 12l35 18v3H15z" fill="#657b91" /><rect x="21" y="31" width="58" height="24" fill="#f7fbff" /><rect x="29" y="36" width="17" height="13" fill="#9fd3f7" /><rect x="54" y="36" width="17" height="13" fill="#9fd3f7" /><rect x="47" y="42" width="8" height="13" fill="#64748b" />
+                </svg>
+                <button class="remove-photo" type="button" aria-label="Remove house photo">&times;</button>
+              </div>
+              <div class="photo-tile" aria-label="Family home photo">
+                <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <rect width="100" height="60" fill="#91c5ff" /><rect y="46" width="100" height="14" fill="#3a9b51" /><path d="M15 30 50 9l35 21z" fill="#1d3978" /><rect x="22" y="30" width="56" height="23" fill="#fff" /><rect x="30" y="35" width="13" height="11" fill="#8bd4f0" /><rect x="57" y="35" width="13" height="11" fill="#8bd4f0" /><rect x="46" y="39" width="9" height="14" fill="#f59e0b" />
+                </svg>
+                <button class="remove-photo" type="button" aria-label="Remove family home photo">&times;</button>
+              </div>
+              <label class="upload-tile" for="property-photos">
+                <strong>+ Add photos</strong>
+                <span>JPG or PNG</span>
+                <input id="property-photos" name="photos" type="file" accept=".jpg,.jpeg,.png" multiple />
+              </label>
+            </div>
+          </section>
+
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Submit for approval</button>
+            <button class="button" type="button">Cancel</button>
+          </div>
+        </form>
+
+        <aside class="steps-card" aria-labelledby="steps-heading">
+          <h2 class="steps-title" id="steps-heading">What happens next</h2>
+          <ol class="steps-list">
+            <li class="step">
+              <span class="step-number">1</span>
+              <div><strong>You submit</strong><p>Saved as Pending.</p></div>
+            </li>
+            <li class="step">
+              <span class="step-number">2</span>
+              <div><strong>Admin reviews</strong><p>Approved or rejected, usually within a day.</p></div>
+            </li>
+            <li class="step">
+              <span class="step-number">3</span>
+              <div><strong>It goes live</strong><p>Then you manage its availability.</p></div>
+            </li>
+          </ol>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

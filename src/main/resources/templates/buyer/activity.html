@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My activity | Keystone Estates</title>
+  <style>
+    :root {
+      --page: #fff;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --green-soft: #dcfce7;
+      --yellow: #a16207;
+      --yellow-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .site-header {
+      height: 52px;
+      flex: 0 0 52px;
+      border-bottom: 1px solid #edf1f6;
+      background: #fff;
+    }
+
+    .nav-inner {
+      width: min(calc(100% - 40px), 860px);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #1b2942;
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      flex: 0 0 24px;
+      place-items: center;
+      border-radius: 6px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 15px; height: 15px; }
+    .brand-name span { color: var(--blue); }
+    .main-nav, .account-nav { display: flex; align-items: center; gap: 23px; }
+    .main-nav a, .account-nav a { color: #29364e; font-size: 10px; }
+    .account-nav { margin-left: auto; gap: 20px; }
+    .account-nav .current { color: var(--blue); font-weight: 600; }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    main {
+      width: min(calc(100% - 40px), 688px);
+      flex: 1;
+      margin: 31px auto 72px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .subtitle { margin: 5px 0 17px; color: var(--muted); font-size: 11px; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 19px;
+    }
+
+    .tab {
+      min-height: 29px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #26344c;
+      font-size: 9px;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .tab.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    .viewing-list { display: grid; gap: 16px; }
+
+    .viewing-card {
+      min-height: 130px;
+      display: grid;
+      grid-template-columns: 158px minmax(0, 1fr);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .property-art {
+      min-height: 100%;
+      overflow: hidden;
+      background: #93c5fd;
+    }
+
+    .property-art svg { width: 100%; height: 100%; display: block; }
+
+    .viewing-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 18px 12px;
+    }
+
+    .viewing-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .property-heading {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .property-name { font-size: 12px; font-weight: 700; }
+
+    .status {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 8px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .status-confirmed { background: var(--green-soft); color: var(--green); }
+    .status-waiting { background: var(--yellow-soft); color: var(--yellow); }
+    .status-declined { background: var(--red-soft); color: var(--red); }
+    .booked-time { color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .appointment-detail { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+
+    .viewing-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .suggestion {
+      margin: 9px 0 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #eff5ff;
+      color: #34445f;
+      font-size: 9px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .button {
+      min-height: 27px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #26344c;
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #f7f9fc; }
+    .button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+    .button-danger { border-color: #fecaca; color: var(--red); }
+    .button-danger:hover { background: #fff5f5; }
+
+    .site-footer {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #edf1f6;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .footer-inner {
+      width: min(calc(100% - 40px), 860px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 auto;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    @media (max-width: 700px) {
+      .nav-inner { width: calc(100% - 28px); gap: 15px; }
+      .main-nav, .account-nav { gap: 11px; }
+      .main-nav a, .account-nav a { font-size: 9px; }
+      main { width: calc(100% - 28px); margin-top: 23px; }
+      .viewing-card { grid-template-columns: 125px minmax(0, 1fr); }
+      .viewing-content { padding: 11px 12px; }
+      .viewing-heading { flex-direction: column; gap: 4px; }
+    }
+
+    @media (max-width: 480px) {
+      .site-header { height: auto; min-height: 52px; }
+      .nav-inner { min-height: 52px; gap: 10px; }
+      .brand { gap: 5px; font-size: 10px; }
+      .brand-mark { width: 21px; height: 21px; flex-basis: 21px; }
+      .brand-mark svg { width: 13px; height: 13px; }
+      .main-nav, .account-nav { gap: 8px; }
+      .main-nav a, .account-nav a { font-size: 8px; }
+      .user-avatar { width: 23px; height: 23px; font-size: 8px; }
+      .account-nav a:first-child { display: none; }
+      .viewing-card { grid-template-columns: minmax(0, 1fr); }
+      .property-art { height: 150px; }
+      .viewing-content { min-height: 130px; padding: 12px; }
+      .viewing-heading { flex-direction: row; }
+      .booked-time { font-size: 8px; }
+      .footer-inner { width: calc(100% - 28px); align-items: flex-start; flex-direction: column; justify-content: center; padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg></span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#">Buy</a><a href="#">Rent</a></nav>
+      <nav class="account-nav" aria-label="Account navigation">
+        <a href="#">Saved</a><a class="current" href="/buyer/activity">My activity</a><a class="user-avatar" href="#" aria-label="Emma Johnson account">EJ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>My activity</h1>
+    <p class="subtitle">Track the status of everything you have sent.</p>
+    <nav class="tabs" aria-label="My activity categories">
+      <a class="tab" href="#">Inquiries 2</a>
+      <a class="tab" href="#">Rental applications 2</a>
+      <a class="tab active" href="/buyer/activity" aria-current="page">Viewings 3</a>
+    </nav>
+
+    <section class="viewing-list" aria-label="Viewing requests">
+      <article class="viewing-card">
+        <div class="property-art" role="img" aria-label="Sunny Family Home with Garden">
+          <svg viewBox="0 0 180 140" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="sky-house" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#91c5ff"/><stop offset="1" stop-color="#d5eaff"/></linearGradient></defs>
+            <rect width="180" height="140" fill="url(#sky-house)"/><path d="M0 104 43 78l42 26v36H0zm101 0 36-22 43 23v35h-79z" fill="#91b48a"/><rect x="44" y="66" width="95" height="65" fill="#fff"/><path d="M31 67 91 28l62 39z" fill="#203d82"/><rect x="58" y="81" width="20" height="20" fill="#b9ddff"/><rect x="103" y="81" width="20" height="20" fill="#b9ddff"/><rect x="84" y="98" width="15" height="33" fill="#f59e0b"/><rect y="130" width="180" height="10" fill="#43823d"/>
+          </svg>
+        </div>
+        <div class="viewing-content">
+          <div class="viewing-heading">
+            <div>
+              <div class="property-heading"><span class="property-name">Sunny Family Home with Garden</span><span class="status status-confirmed">Confirmed</span></div>
+              <p class="appointment-detail">Sunday 21 December · 13:00 · with Sarah Mitchell</p>
+            </div>
+            <span class="booked-time">Booked 2 days ago</span>
+          </div>
+          <div class="card-actions"><button class="button" type="button">Reschedule</button><button class="button button-danger" type="button">Cancel viewing</button></div>
+        </div>
+      </article>
+
+      <article class="viewing-card">
+        <div class="property-art" role="img" aria-label="Modern Downtown Apartment">
+          <svg viewBox="0 0 180 140" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="sky-building" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69a8ff"/><stop offset="1" stop-color="#c7e4ff"/></linearGradient></defs>
+            <rect width="180" height="140" fill="url(#sky-building)"/><path d="M0 105 42 81l40 24v35H0zm123 0 24-18 33 18v35h-57z" fill="#91a9c1"/><rect x="58" y="24" width="55" height="116" fill="#f8fbff"/><rect x="118" y="49" width="39" height="91" fill="#dce9fa"/><path d="M66 34h10v10H66zm18 0h10v10H84zm18 0h8v10h-8zM66 52h10v10H66zm18 0h10v10H84zm18 0h8v10h-8zM66 70h10v10H66zm18 0h10v10H84zm18 0h8v10h-8zM66 88h10v10H66zm18 0h10v10H84zm18 0h8v10h-8z" fill="#5da0f7"/><path d="M126 59h9v9h-9zm16 0h9v9h-9zm-16 16h9v9h-9zm16 0h9v9h-9zm-16 16h9v9h-9zm16 0h9v9h-9z" fill="#8bbcff"/><rect y="133" width="180" height="7" fill="#64748b"/>
+          </svg>
+        </div>
+        <div class="viewing-content">
+          <div class="viewing-heading">
+            <div>
+              <div class="property-heading"><span class="property-name">Modern Downtown Apartment</span><span class="status status-waiting">Waiting for seller</span></div>
+              <p class="appointment-detail">Tuesday 23 December · 10:00 · with Sarah Mitchell</p>
+              <p class="viewing-note">The seller needs to confirm this time.</p>
+            </div>
+            <span class="booked-time">Booked today</span>
+          </div>
+          <div class="card-actions"><button class="button button-danger" type="button">Cancel request</button></div>
+        </div>
+      </article>
+
+      <article class="viewing-card">
+        <div class="property-art" role="img" aria-label="Luxury Golden Valley Villa">
+          <svg viewBox="0 0 180 140" preserveAspectRatio="xMidYMid slice">
+            <rect width="180" height="140" fill="#7bd1f2"/><path d="M0 95 40 73l40 23v44H0zm120 0 30-24 30 24v45h-60z" fill="#7eb89a"/><rect x="20" y="67" width="140" height="67" fill="#fff"/><path d="M12 65h156v10H12z" fill="#344156"/><rect x="57" y="47" width="65" height="20" fill="#f1f6ff"/><path d="M51 43h77v6H51z" fill="#344156"/><rect x="31" y="84" width="47" height="29" fill="#b9d8ff"/><rect x="102" y="84" width="47" height="29" fill="#b9d8ff"/><rect y="132" width="180" height="8" fill="#16844d"/>
+          </svg>
+        </div>
+        <div class="viewing-content">
+          <div class="viewing-heading">
+            <div>
+              <div class="property-heading"><span class="property-name">Luxury Golden Valley Villa</span><span class="status status-declined">Declined</span></div>
+              <p class="appointment-detail">Saturday 20 December · 16:00 · with David Chen</p>
+            </div>
+            <span class="booked-time">Booked 4 days ago</span>
+          </div>
+          <p class="suggestion">The seller suggested a new time: <strong>Saturday 27 December, 15:00</strong></p>
+          <div class="card-actions"><button class="button button-primary" type="button">Accept new time</button><button class="button" type="button">Pick another time</button></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 Keystone Estates</span>
+      <nav class="footer-links" aria-label="Footer navigation"><a href="#">Buy</a><span>·</span><a href="#">Rent</a><span>·</span><a href="#">Sell</a><span>·</span><a href="#">Help</a><span>·</span><a href="#">Contact</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

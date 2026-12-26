@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viewing appointments | Keystone Estates</title>
+  <style>
+    :root {
+      --page: #f7f9fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --green-soft: #dcfce7;
+      --gray-pill: #e8edf4;
+      --gray-text: #475569;
+      --red: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .sidebar {
+      width: 198px;
+      min-height: 100vh;
+      display: flex;
+      flex: 0 0 198px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 11px 12px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 22px;
+      color: #1b2942;
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      flex: 0 0 27px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; }
+    .brand-name span { color: var(--blue); }
+    .nav-list { display: grid; gap: 3px; }
+
+    .nav-item {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      color: #334155;
+      font-size: 11px;
+    }
+
+    .nav-item:hover { background: #f7f9fc; }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 650; }
+    .nav-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: #c7d2e2; }
+    .active .nav-dot { background: var(--blue); }
+    .nav-label { flex: 1; }
+
+    .nav-count {
+      min-width: 15px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .seller-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px 2px;
+      border-top: 1px solid #edf1f6;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .seller-name { font-size: 10px; font-weight: 650; }
+    .seller-role { color: var(--muted); font-size: 9px; }
+
+    .workspace {
+      width: calc(100% - 198px);
+      min-width: 0;
+      padding: 25px 32px 32px;
+    }
+
+    .content { width: min(100%, 890px); margin: 0 auto; }
+    .page-header { margin-bottom: 19px; }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .appointment-section {
+      margin-bottom: 16px;
+      padding: 0 19px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .section-heading {
+      min-height: 49px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid #e8eef5;
+    }
+
+    .section-heading h2 { margin: 0; font-size: 13px; font-weight: 700; }
+
+    .request-count {
+      min-width: 20px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #fff3c4;
+      color: #9a6200;
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .appointment {
+      min-height: 82px;
+      display: grid;
+      grid-template-columns: 58px minmax(180px, 1fr) 51px auto;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #edf1f6;
+    }
+
+    .appointment:last-child { border-bottom: 0; }
+
+    .date-card {
+      width: 58px;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+    }
+
+    .date-weekday {
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 650;
+    }
+
+    .date-day {
+      margin: 1px 0;
+      font-size: 19px;
+      font-weight: 750;
+      line-height: 1.1;
+    }
+
+    .date-time { color: var(--blue); font-size: 9px; font-weight: 650; }
+
+    .person {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .person-avatar {
+      width: 33px;
+      height: 33px;
+      display: grid;
+      flex: 0 0 33px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .person-name { font-size: 11px; font-weight: 700; }
+    .person-property {
+      overflow: hidden;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 9px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .property-image {
+      width: 51px;
+      height: 38px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: #93c5fd;
+    }
+
+    .property-image svg { display: block; width: 100%; height: 100%; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+    }
+
+    .button {
+      min-height: 30px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #26344c;
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #f7f9fc; }
+    .button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+    .button-danger { border-color: #fecaca; color: var(--red); }
+    .button-danger:hover { background: #fff5f5; }
+
+    .status {
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .status-confirmed { background: var(--green-soft); color: var(--green); }
+    .status-completed { background: var(--gray-pill); color: var(--gray-text); }
+
+    .past-appointment { grid-template-columns: 58px minmax(180px, 1fr) 51px auto; }
+    .past-appointment .status { justify-self: end; }
+
+    @media (max-width: 980px) {
+      .sidebar { width: 170px; flex-basis: 170px; }
+      .workspace { width: calc(100% - 170px); padding: 22px 20px; }
+      .appointment { grid-template-columns: 58px minmax(130px, 1fr) 45px; gap: 10px; }
+      .appointment .property-image { display: none; }
+      .actions { grid-column: 2 / -1; justify-content: flex-start; padding: 0 0 12px 43px; }
+      .past-appointment .status { grid-column: 3; }
+    }
+
+    @media (max-width: 680px) {
+      .sidebar { width: 54px; flex-basis: 54px; padding: 15px 6px 10px; }
+      .workspace { width: calc(100% - 54px); padding: 18px 12px; }
+      .brand { justify-content: center; padding: 0 0 18px; }
+      .brand-name, .nav-label, .nav-count, .profile-info { display: none; }
+      .nav-item { justify-content: center; padding: 7px; }
+      .seller-profile { justify-content: center; padding: 8px 0 0; }
+      .appointment-section { padding: 0 11px; }
+      .appointment { grid-template-columns: 52px minmax(0, 1fr); gap: 9px; padding: 10px 0; }
+      .date-card { width: 52px; min-height: 66px; grid-row: span 2; }
+      .person { min-width: 0; }
+      .appointment .property-image { display: none; }
+      .actions { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; padding: 0 0 0 43px; }
+      .past-appointment .status { grid-column: 2; justify-self: start; margin-left: 43px; }
+    }
+
+    @media (max-width: 400px) {
+      .workspace { padding-right: 8px; padding-left: 8px; }
+      .appointment-section { padding: 0 8px; }
+      .actions { gap: 5px; padding-left: 0; }
+      .button { padding: 0 8px; font-size: 8px; }
+      .past-appointment .status { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="/seller/dashboard" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="nav-list" aria-label="Seller navigation">
+        <a class="nav-item" th:href="@{/seller/dashboard}"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></a>
+        <a class="nav-item" th:href="@{/seller/propert/list}"><span class="nav-dot"></span><span class="nav-label">My listings</span></a>
+        <a class="nav-item" th:href="@{/seller/inquiries}"><span class="nav-dot"></span><span class="nav-label">Inquiries</span><span class="nav-count">1</span></a>
+        <a class="nav-item" th:href="@{/seller/applications}"><span class="nav-dot"></span><span class="nav-label">Applications</span><span class="nav-count">1</span></a>
+        <a class="nav-item active" th:href="@{/seller/viewings}"><span class="nav-dot"></span><span class="nav-label">Viewings</span><span class="nav-count">2</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Settings</span></a>
+      </nav>
+    </div>
+    <div class="seller-profile">
+      <div class="avatar">SM</div>
+      <div class="profile-info"><div class="seller-name">Sarah Mitchell</div><div class="seller-role">Seller</div></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="content">
+      <header class="page-header">
+        <h1>Viewing appointments</h1>
+        <p class="subtitle">2 requests are waiting for you.</p>
+      </header>
+
+      <section class="appointment-section" aria-labelledby="requests-heading">
+        <div class="section-heading">
+          <h2 id="requests-heading">Requests</h2>
+          <span class="request-count">2</span>
+        </div>
+        <article class="appointment">
+          <div class="date-card"><span class="date-weekday">SUN</span><span class="date-day">21</span><span class="date-time">13:00</span></div>
+          <div class="person">
+            <span class="person-avatar">EJ</span>
+            <div><div class="person-name">Emma Johnson</div><div class="person-property">Sunny Family Home with Garden</div></div>
+          </div>
+          <div class="property-image" aria-hidden="true"><svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#93c5fd"/><rect y="35" width="64" height="11" fill="#348947"/><path d="M7 22 32 7l25 15z" fill="#1e3a8a"/><rect x="13" y="22" width="38" height="19" fill="#fff"/><rect x="18" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="37" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="29" y="29" width="7" height="12" fill="#f59e0b"/></svg></div>
+          <div class="actions">
+            <button class="button" type="button">Suggest new time</button>
+            <button class="button button-danger" type="button">Reject</button>
+            <button class="button button-primary" type="button">Confirm</button>
+          </div>
+        </article>
+        <article class="appointment">
+          <div class="date-card"><span class="date-weekday">TUE</span><span class="date-day">23</span><span class="date-time">10:00</span></div>
+          <div class="person">
+            <span class="person-avatar">EJ</span>
+            <div><div class="person-name">Emma Johnson</div><div class="person-property">Modern Downtown Apartment</div></div>
+          </div>
+          <div class="property-image" aria-hidden="true"><svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#bae6fd"/><rect y="37" width="64" height="9" fill="#64748b"/><rect x="17" y="5" width="30" height="36" fill="#3b82f6"/><path d="M21 10h5v5h-5zm9 0h5v5h-5zm9 0h4v5h-4zM21 19h5v5h-5zm9 0h5v5h-5zm9 0h4v5h-4zM21 28h5v5h-5zm9 0h5v5h-5zm9 0h4v5h-4z" fill="#e0f2fe"/><rect x="29" y="34" width="7" height="7" fill="#1d4ed8"/></svg></div>
+          <div class="actions">
+            <button class="button" type="button">Suggest new time</button>
+            <button class="button button-danger" type="button">Reject</button>
+            <button class="button button-primary" type="button">Confirm</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="appointment-section" aria-labelledby="confirmed-heading">
+        <div class="section-heading"><h2 id="confirmed-heading">Confirmed</h2></div>
+        <article class="appointment">
+          <div class="date-card"><span class="date-weekday">SAT</span><span class="date-day">27</span><span class="date-time">15:00</span></div>
+          <div class="person">
+            <span class="person-avatar">KT</span>
+            <div><div class="person-name">Ko Thura</div><div class="person-property">Modern Downtown Apartment</div></div>
+          </div>
+          <div class="property-image" aria-hidden="true"><svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#7fc4f3"/><rect y="36" width="64" height="10" fill="#64748b"/><path d="M0 33 18 22l14 12v2H0z" fill="#93a9c1"/><rect x="25" y="4" width="24" height="38" fill="#f8fbff"/><rect x="49" y="16" width="12" height="26" fill="#d9e7f7"/><path d="M29 9h5v5h-5zm8 0h5v5h-5zm-8 8h5v5h-5zm8 0h5v5h-5zm-8 8h5v5h-5zm8 0h5v5h-5z" fill="#60a0f5"/></svg></div>
+          <div class="actions">
+            <span class="status status-confirmed">Confirmed</span>
+            <button class="button" type="button">Reschedule</button>
+            <button class="button button-danger" type="button">Cancel</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="appointment-section" aria-labelledby="past-heading">
+        <div class="section-heading"><h2 id="past-heading">Past</h2></div>
+        <article class="appointment past-appointment">
+          <div class="date-card"><span class="date-weekday">SAT</span><span class="date-day">13</span><span class="date-time">11:00</span></div>
+          <div class="person">
+            <span class="person-avatar">HH</span>
+            <div><div class="person-name">Daw Hla Hla</div><div class="person-property">Sunny Family Home with Garden</div></div>
+          </div>
+          <div class="property-image" aria-hidden="true"><svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#93c5fd"/><rect y="35" width="64" height="11" fill="#348947"/><path d="M7 22 32 7l25 15z" fill="#1e3a8a"/><rect x="13" y="22" width="38" height="19" fill="#fff"/><rect x="18" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="37" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="29" y="29" width="7" height="12" fill="#f59e0b"/></svg></div>
+          <div class="status status-completed">Completed</div>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

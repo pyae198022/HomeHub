@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users | Keystone Estates Admin</title>
+  <style>
+    :root {
+      --page: #f7f9fc;
+      --surface: #fff;
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --gray-soft: #e8edf4;
+      --gray-text: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+
+    .sidebar {
+      width: 198px;
+      min-height: 100vh;
+      display: flex;
+      flex: 0 0 198px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 11px 12px;
+      border-right: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px 22px;
+      color: #1b2942;
+      font-size: 14px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      flex: 0 0 27px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 16px; height: 16px; }
+    .brand-name span { color: var(--blue); }
+    .nav-list { display: grid; gap: 3px; }
+
+    .nav-item {
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      color: #334155;
+      font-size: 11px;
+    }
+
+    .nav-item:hover { background: #f7f9fc; }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 650; }
+    .nav-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: #c7d2e2; }
+    .active .nav-dot { background: var(--blue); }
+    .nav-label { flex: 1; }
+
+    .nav-count {
+      min-width: 15px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .admin-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px 2px;
+      border-top: 1px solid #edf1f6;
+    }
+
+    .avatar {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      flex: 0 0 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .admin-name { font-size: 10px; font-weight: 650; }
+    .admin-role { color: var(--muted); font-size: 9px; }
+
+    .workspace {
+      width: calc(100% - 198px);
+      min-width: 0;
+      padding: 25px 32px 32px;
+    }
+
+    .content { width: min(100%, 890px); margin: 0 auto; }
+
+    .page-header { margin-bottom: 20px; }
+
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.2;
+      letter-spacing: -.03em;
+    }
+
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .filter {
+      min-height: 31px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #24314a;
+      font-size: 10px;
+      font-weight: 550;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter.active { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    .search {
+      width: 224px;
+      height: 31px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .search::placeholder { color: #9aabc2; }
+    .search:focus { border-color: #83a9ff; box-shadow: 0 0 0 2px #e8f0ff; }
+
+    .table-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .table-scroll { overflow-x: auto; padding: 12px 19px 0; }
+
+    .users-table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .users-table th {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e8eef5;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 650;
+      letter-spacing: .035em;
+      white-space: nowrap;
+    }
+
+    .users-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #edf1f6;
+      vertical-align: middle;
+    }
+
+    .users-table tbody tr:last-child td { border-bottom: 0; }
+    .user-cell { min-width: 205px; display: flex; align-items: center; gap: 9px; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      flex: 0 0 32px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .user-name { font-size: 11px; font-weight: 650; white-space: nowrap; }
+    .user-email { margin-top: 1px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .you-badge { margin-left: 4px; padding: 3px 6px; border-radius: 4px; background: #dceaff; color: var(--blue); font-size: 8px; font-weight: 650; }
+
+    .role,
+    .status {
+      display: inline-block;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .role-admin { background: #eee7ff; color: #6d36c5; }
+    .role-seller { background: #e5efff; color: #2454c6; }
+    .role-buyer { background: var(--gray-soft); color: var(--gray-text); }
+    .status-active { background: var(--green-soft); color: var(--green); }
+    .status-suspended { background: var(--red-soft); color: var(--red); }
+    .activity { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .account-note { color: var(--muted); font-size: 9px; text-align: right; white-space: nowrap; }
+    .actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+    .button {
+      min-height: 29px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: #26344c;
+      font-size: 9px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #f7f9fc; }
+    .button-danger { border-color: #fecaca; color: var(--red); }
+    .button-danger:hover { background: #fff5f5; }
+    .button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .button-primary:hover { border-color: #1d54d8; background: #1d54d8; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 170px; flex-basis: 170px; }
+      .workspace { width: calc(100% - 170px); padding: 22px 20px; }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar { width: 54px; flex-basis: 54px; padding: 15px 6px 10px; }
+      .workspace { width: calc(100% - 54px); padding: 18px 12px 24px; }
+      .brand { justify-content: center; padding: 0 0 18px; }
+      .brand-name, .nav-label, .nav-count, .profile-info { display: none; }
+      .nav-item { justify-content: center; padding: 7px; }
+      .admin-profile { justify-content: center; padding: 8px 0 0; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .search { width: 100%; }
+      .table-scroll { padding-right: 10px; padding-left: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <a class="brand" href="/admin/dashboard" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="nav-list" aria-label="Admin navigation">
+        <a class="nav-item" th:href="@{/admin/dashboard}"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></a>
+        <a class="nav-item" th:href="@{/admin/properties}"><span class="nav-dot"></span><span class="nav-label">Properties</span><span class="nav-count">2</span></a>
+        <a class="nav-item" th:href="@{/admin/reports/properties}"><span class="nav-dot"></span><span class="nav-label">Reports</span><span class="nav-count">2</span></a>
+        <a class="nav-item active" th:href="@{/admin/users}"><span class="nav-dot"></span><span class="nav-label">Users</span></a>
+        <a class="nav-item" href="#"><span class="nav-dot"></span><span class="nav-label">Settings</span></a>
+      </nav>
+    </div>
+    <div class="admin-profile">
+      <div class="avatar">SA</div>
+      <div class="profile-info"><div class="admin-name">Site Administrator</div><div class="admin-role">Admin</div></div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="content">
+      <header class="page-header">
+        <h1>Users</h1>
+        <p class="subtitle">Manage sellers and buyers.</p>
+      </header>
+
+      <div class="toolbar">
+        <div class="filters" aria-label="Filter users">
+          <button class="filter active" type="button">All 5</button>
+          <button class="filter" type="button">Sellers 2</button>
+          <button class="filter" type="button">Buyers / Tenants 2</button>
+          <button class="filter" type="button">Suspended 1</button>
+        </div>
+        <input class="search" type="search" placeholder="Search by name or email" aria-label="Search users by name or email" />
+      </div>
+
+      <section class="table-card" aria-label="User accounts">
+        <div class="table-scroll">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>USER</th>
+                <th>ROLE</th>
+                <th>STATUS</th>
+                <th>ACTIVITY</th>
+                <th><span class="visually-hidden">Actions</span></th>
+                <th><span class="visually-hidden">Account note</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="user-cell"><span class="user-avatar">SA</span><span><span class="user-name">Site Administrator</span><span class="you-badge">You</span><span class="user-email">admin@estate.test</span></span></div></td>
+                <td><span class="role role-admin">Admin</span></td>
+                <td><span class="status status-active">Active</span></td>
+                <td class="activity">—</td>
+                <td></td>
+                <td class="account-note">Your own account</td>
+              </tr>
+              <tr>
+                <td><div class="user-cell"><span class="user-avatar">SM</span><span><span class="user-name">Sarah Mitchell</span><span class="user-email">seller@estate.test</span></span></div></td>
+                <td><span class="role role-seller">Seller</span></td>
+                <td><span class="status status-active">Active</span></td>
+                <td class="activity">6 properties</td>
+                <td colspan="2"><div class="actions"><button class="button" type="button">View</button><button class="button" type="button">Suspend</button><button class="button button-danger" type="button">Deactivate</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="user-cell"><span class="user-avatar">DC</span><span><span class="user-name">David Chen</span><span class="user-email">seller2@estate.test</span></span></div></td>
+                <td><span class="role role-seller">Seller</span></td>
+                <td><span class="status status-active">Active</span></td>
+                <td class="activity">5 properties · 2 reports</td>
+                <td colspan="2"><div class="actions"><button class="button" type="button">View</button><button class="button" type="button">Suspend</button><button class="button button-danger" type="button">Deactivate</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="user-cell"><span class="user-avatar">EJ</span><span><span class="user-name">Emma Johnson</span><span class="user-email">buyer@estate.test</span></span></div></td>
+                <td><span class="role role-buyer">Buyer / Tenant</span></td>
+                <td><span class="status status-active">Active</span></td>
+                <td class="activity">2 inquiries · 2 applications</td>
+                <td colspan="2"><div class="actions"><button class="button" type="button">View</button><button class="button" type="button">Suspend</button><button class="button button-danger" type="button">Deactivate</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="user-cell"><span class="user-avatar">KT</span><span><span class="user-name">Ko Thura</span><span class="user-email">kothura@example.com</span></span></div></td>
+                <td><span class="role role-buyer">Buyer / Tenant</span></td>
+                <td><span class="status status-suspended">Suspended</span></td>
+                <td class="activity">Suspended 5 days ago</td>
+                <td colspan="2"><div class="actions"><button class="button button-primary" type="button">Reactivate</button><button class="button button-danger" type="button">Deactivate</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

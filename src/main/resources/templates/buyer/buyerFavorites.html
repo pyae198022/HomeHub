@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved homes | Keystone Estates</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .site-header {
+      height: 61px;
+      flex: 0 0 61px;
+      border-bottom: 1px solid #edf1f6;
+      background: #fff;
+    }
+
+    .nav-inner {
+      width: min(calc(100% - 48px), 1012px);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 31px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #1b2942;
+      font-size: 15px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      flex: 0 0 28px;
+      place-items: center;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .brand-mark svg { width: 17px; height: 17px; }
+    .brand-name span { color: var(--blue); }
+    .main-nav, .account-nav { display: flex; align-items: center; gap: 27px; }
+    .main-nav a, .account-nav a { color: #29364e; font-size: 12px; }
+    .account-nav { margin-left: auto; gap: 24px; }
+    .account-nav .current { color: var(--blue); font-weight: 600; }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    main {
+      width: min(calc(100% - 48px), 1012px);
+      flex: 1;
+      margin: 38px auto 60px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.2;
+      letter-spacing: -.035em;
+    }
+
+    .subtitle { margin: 5px 0 27px; color: var(--muted); font-size: 12px; }
+
+    .property-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 27px;
+    }
+
+    .property-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .property-image {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+      background: #93c5fd;
+    }
+
+    .property-image svg { width: 100%; height: 100%; display: block; }
+
+    .listing-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: #fff;
+      color: #26344c;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .favorite-button {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 33px;
+      height: 33px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--blue);
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    }
+
+    .favorite-button svg { width: 15px; height: 15px; }
+    .favorite-button:hover { background: var(--blue-soft); }
+
+    .property-info { padding: 14px 18px 16px; }
+
+    .price {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 750;
+      line-height: 1.2;
+      letter-spacing: -.025em;
+      white-space: nowrap;
+    }
+
+    .price span { color: var(--muted); font-size: 9px; font-weight: 400; letter-spacing: 0; }
+    .price-conversion { margin: 4px 0 8px; color: var(--blue); font-size: 10px; font-weight: 600; }
+    .property-name { margin: 0; font-size: 11px; font-weight: 700; }
+    .property-details { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+
+    .site-footer {
+      min-height: 65px;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #edf1f6;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .footer-inner {
+      width: min(calc(100% - 48px), 1012px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 auto;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    @media (max-width: 860px) {
+      .property-grid { gap: 15px; }
+      .property-image { height: 185px; }
+      .property-info { padding: 12px; }
+      .price { font-size: 15px; }
+    }
+
+    @media (max-width: 680px) {
+      .nav-inner, main, .footer-inner { width: calc(100% - 32px); }
+      .nav-inner { gap: 16px; }
+      .main-nav, .account-nav { gap: 13px; }
+      .main-nav a, .account-nav a { font-size: 10px; }
+      .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .property-image { height: 190px; }
+    }
+
+    @media (max-width: 480px) {
+      .site-header { height: auto; min-height: 56px; }
+      .nav-inner { min-height: 56px; width: calc(100% - 20px); gap: 10px; }
+      .brand { gap: 5px; font-size: 10px; }
+      .brand-mark { width: 22px; height: 22px; flex-basis: 22px; }
+      .brand-mark svg { width: 13px; height: 13px; }
+      .main-nav, .account-nav { gap: 8px; }
+      .main-nav a, .account-nav a { font-size: 8px; }
+      .account-nav { gap: 8px; }
+      .account-nav a:nth-child(1) { display: none; }
+      .user-avatar { width: 24px; height: 24px; font-size: 8px; }
+      main { width: calc(100% - 24px); margin: 25px auto 40px; }
+      h1 { font-size: 23px; }
+      .subtitle { margin-bottom: 19px; }
+      .property-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .property-image { height: 210px; }
+      .property-info { padding: 13px 15px 15px; }
+      .price { font-size: 17px; }
+      .footer-inner { width: calc(100% - 24px); align-items: flex-start; flex-direction: column; justify-content: center; padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg></span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation"><a href="#">Buy</a><a href="#">Rent</a></nav>
+      <nav class="account-nav" aria-label="Account navigation">
+        <a class="current" href="/buyer/favorites">Saved</a>
+        <a href="/buyer/activity">My activity</a>
+        <a class="user-avatar" href="#" aria-label="Emma Johnson account">EJ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Saved homes</h1>
+    <p class="subtitle">3 homes saved</p>
+    <section class="property-grid" aria-label="Saved properties">
+      <article class="property-card">
+        <div class="property-image" role="img" aria-label="Sunny Family Home with Garden">
+          <svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="house-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#91c5ff"/><stop offset="1" stop-color="#d5eaff"/></linearGradient></defs>
+            <rect width="320" height="220" fill="url(#house-sky)"/><path d="M0 151 67 113l62 38v69H0zm190 0 55-38 75 39v67H190z" fill="#91b48a"/><rect x="91" y="101" width="139" height="105" fill="#fff"/><path d="M78 101 160 47l83 54z" fill="#203d82"/><rect x="106" y="124" width="30" height="32" fill="#b9ddff"/><rect x="184" y="124" width="29" height="32" fill="#b9ddff"/><rect x="149" y="141" width="25" height="65" fill="#f59e0b"/><rect y="201" width="320" height="19" fill="#477f13"/>
+          </svg>
+          <span class="listing-badge">For sale</span>
+          <button class="favorite-button" type="button" aria-label="Remove Sunny Family Home from saved homes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11z"/></svg></button>
+        </div>
+        <div class="property-info">
+          <p class="price">MMK 485,000,000</p>
+          <p class="price-conversion">4,850 lakhs</p>
+          <h2 class="property-name">Sunny Family Home with Garden</h2>
+          <p class="property-details">4 bed · 2.5 bath · Mayangone, Yangon</p>
+        </div>
+      </article>
+
+      <article class="property-card">
+        <div class="property-image" role="img" aria-label="Luxury Golden Valley Villa">
+          <svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
+            <rect width="320" height="220" fill="#7bd1f2"/><path d="M0 151 58 119l60 33v68H0zm192 0 54-41 74 43v66H192z" fill="#7eb89a"/><rect x="53" y="98" width="214" height="108" fill="#fff"/><path d="M42 96h236v13H42z" fill="#344156"/><rect x="116" y="68" width="91" height="30" fill="#f1f6ff"/><path d="M109 63h105v8H109z" fill="#344156"/><rect x="81" y="124" width="70" height="48" fill="#b9d8ff"/><rect x="169" y="124" width="70" height="48" fill="#b9d8ff"/><rect y="202" width="320" height="18" fill="#16844d"/>
+          </svg>
+          <span class="listing-badge">For sale</span>
+          <button class="favorite-button" type="button" aria-label="Remove Luxury Golden Valley Villa from saved homes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11z"/></svg></button>
+        </div>
+        <div class="property-info">
+          <p class="price">MMK 1,250,000,000</p>
+          <p class="price-conversion">12,500 lakhs</p>
+          <h2 class="property-name">Luxury Golden Valley Villa</h2>
+          <p class="property-details">5 bed · 4.5 bath · Bahan, Yangon</p>
+        </div>
+      </article>
+
+      <article class="property-card">
+        <div class="property-image" role="img" aria-label="Modern Downtown Apartment">
+          <svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="building-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#69a8ff"/><stop offset="1" stop-color="#c7e4ff"/></linearGradient></defs>
+            <rect width="320" height="220" fill="url(#building-sky)"/><path d="M0 158 62 122l60 37v61H0zm226 0 45-32 49 32v62H226z" fill="#91a9c1"/><rect x="105" y="42" width="87" height="166" fill="#f8fbff"/><rect x="200" y="85" width="60" height="123" fill="#dce9fa"/><path d="M117 55h16v15h-16zm28 0h16v15h-16zm28 0h11v15h-11zM117 83h16v15h-16zm28 0h16v15h-16zm28 0h11v15h-11zM117 111h16v15h-16zm28 0h16v15h-16zm28 0h11v15h-11zM117 139h16v15h-16zm28 0h16v15h-16zm28 0h11v15h-11zM117 167h16v15h-16zm28 0h16v15h-16zm28 0h11v15h-11z" fill="#5da0f7"/><path d="M214 98h14v13h-14zm25 0h14v13h-14zm-25 25h14v13h-14zm25 0h14v13h-14zm-25 25h14v13h-14zm25 0h14v13h-14z" fill="#8bbcff"/><rect y="204" width="320" height="16" fill="#64748b"/>
+          </svg>
+          <span class="listing-badge">For rent</span>
+          <button class="favorite-button" type="button" aria-label="Remove Modern Downtown Apartment from saved homes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-4.8-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.2-8 11-8 11z"/></svg></button>
+        </div>
+        <div class="property-info">
+          <p class="price">MMK 2,400,000<span> / month</span></p>
+          <p class="price-conversion">24 lakhs / month</p>
+          <h2 class="property-name">Modern Downtown Apartment</h2>
+          <p class="property-details">2 bed · 2 bath · Kyauktada, Yangon</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 Keystone Estates</span>
+      <nav class="footer-links" aria-label="Footer navigation"><a href="#">Buy</a><span>·</span><a href="#">Rent</a><span>·</span><a href="#">Sell</a><span>·</span><a href="#">Help</a><span>·</span><a href="#">Contact</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

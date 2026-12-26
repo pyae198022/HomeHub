@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -29,6 +29,10 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    a{
+        text-decoration: none;
     }
 
     body {
@@ -532,30 +536,30 @@
             </a>
 
             <nav class="nav-menu">
-              <a href="#" class="nav-item active">
+              <a th:href="@{/seller/dashboard}" class="nav-item active">
                 <span class="nav-dot active-dot"></span>
                 <span class="nav-label">Dashboard</span>
               </a>
-              <a href="#" class="nav-item">
+              <a th:href="@{/seller/propert/list}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">My listings</span>
               </a>
-              <a href="#" class="nav-item">
+              <a th:href="@{/seller/inquiries}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Inquiries</span>
                 <span class="nav-badge">1</span>
               </a>
-              <a href="#" class="nav-item">
+              <a th:href="@{/seller/applications}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Applications</span>
                 <span class="nav-badge">1</span>
               </a>
-              <a href="#" class="nav-item">
+              <a th:href="@{/seller/appoinment}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Viewings</span>
                 <span class="nav-badge">2</span>
               </a>
-              <a href="#" class="nav-item">
+              <a th:href="@{/seller/appoinment}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Settings</span>
               </a>
@@ -578,7 +582,7 @@
                   <h1>Good morning, Sarah</h1>
                   <p>4 things need your attention today.</p>
                 </div>
-                <button type="button" class="btn btn-primary">+ Add property</button>
+                <a th:href="@{/seller/properties/new}" class="btn btn-primary">+ Add property</a>
               </header>
 
               <!-- To Do Panel -->

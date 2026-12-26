@@ -9,4 +9,29 @@ public class SellerController {
     public String dashboard() {
         return "seller/dashboard";
     }
+
+    @GetMapping("/seller/properties/new")
+    public String addProperty() {
+        return "seller/addProperty";
+    }
+
+    @GetMapping("/seller/propert/list")
+    public String properties() {
+        return "seller/propertyList";
+    }
+
+    @GetMapping("/seller/inquiries")
+    public String inquiries() {
+        return "seller/inquirie";
+    }
+
+    @GetMapping("/seller/applications")
+    public String applications() {
+        return "seller/application";
+    }
+
+    @GetMapping("/seller/appoinment")
+    public String appoinment() {
+        return "seller/viewAppoinment";
+    }
 }
