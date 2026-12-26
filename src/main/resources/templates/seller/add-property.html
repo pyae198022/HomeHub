@@ -21,7 +21,7 @@
     <!-- These URLs come from SellerController -->
     <nav aria-label="Seller navigation">
       <a class="nav-item" th:href="@{/seller/dashboard}">Dashboard</a>
-      <a class="nav-item active" th:href="@{/seller/propert/list}">My listings</a>
+      <a class="nav-item active" th:href="@{/seller/properties}">My listings</a>
       <a class="nav-item" th:href="@{/seller/inquiries}">Inquiries</a>
       <a class="nav-item" th:href="@{/seller/applications}">Applications</a>
       <a class="nav-item" th:href="@{/seller/appoinment}">Viewings</a>
@@ -35,7 +35,7 @@
 </aside>
 
 <main>
-  <a class="back" th:href="@{/seller/propert/list}">&larr; My properties</a>
+  <a class="back" th:href="@{/seller/properties}">&larr; My properties</a>
   <h1>Add a property</h1>
   <p class="subtitle">Fill in the details. You can edit them later.</p>
 
@@ -172,7 +172,7 @@
 
       <div class="actions">
         <button class="btn primary" type="submit">Submit for approval</button>
-        <a class="btn" th:href="@{/seller/propert/list}">Cancel</a>
+        <a class="btn" th:href="@{/seller/properties}">Cancel</a>
       </div>
     </form>
 
