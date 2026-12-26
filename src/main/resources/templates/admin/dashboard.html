@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8fafc" />
+<title>System dashboard · HomeHub Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/admin-dashboard.css}" />
+</head>
+<body>
+	<div class="admin-shell">
+		<!-- Sidebar -->
+		<aside class="admin-sidebar">
+			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
+				<span class="admin-brand-icon" aria-hidden="true">
+					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="hhLogoGradAdmin" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+								<stop offset="0%" stop-color="#3b73f5"/>
+								<stop offset="100%" stop-color="#1d44b8"/>
+							</linearGradient>
+						</defs>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmin)"/>
+						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+						<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+					</svg>
+				</span>
+				<span class="admin-brand-text">Home<span>Hub</span></span>
+			</a>
+
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a class="admin-nav-item active" th:href="@{/admin/dashboard}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Dashboard</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Properties</span>
+					<span class="nav-badge" th:if="${summary.pendingCount > 0}" th:text="${summary.pendingCount}">0</span>
+				</a>
+				<a class="admin-nav-item" href="#reported-properties">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Reports</span>
+					<span class="nav-badge" th:if="${summary.openReportCount > 0}" th:text="${summary.openReportCount}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/users}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Users</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/settings}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Settings</span>
+				</a>
+			</nav>
+
+			<a class="admin-user-footer" th:href="@{/admin/settings}">
+				<span class="admin-avatar" th:text="${adminInitials}">SA</span>
+				<div class="admin-user-copy">
+					<strong th:text="${adminName}">Site Administrator</strong>
+					<span>Admin</span>
+				</div>
+			</a>
+		</aside>
+
+		<!-- Main content -->
+		<main class="admin-main">
+			<header class="admin-page-header">
+				<h1>System dashboard</h1>
+				<p>
+					<span th:text="${summary.pendingCount}">0</span> properties to approve and
+					<span th:text="${summary.openReportCount}">0</span> reports to review.
+				</p>
+			</header>
+
+			<div class="admin-alert" th:if="${actionMessage}" th:text="${actionMessage}"></div>
+
+			<!-- 4 KPI Cards -->
+			<section class="stats-grid" aria-label="System overview">
+				<article class="stat-card">
+					<span class="stat-label">Live properties</span>
+					<strong class="stat-value" th:text="${summary.liveProperties}">0</strong>
+					<p class="stat-sub" th:text="${summary.totalProperties} + ' in total'">0 in total</p>
+				</article>
+				<article class="stat-card">
+					<span class="stat-label">Users</span>
+					<strong class="stat-value" th:text="${summary.totalUsers}">0</strong>
+					<p class="stat-sub"
+						th:text="${summary.sellerCount} + ' sellers · ' + ${summary.buyerCount} + ' buyers/tenants · ' + ${summary.adminCount} + ' admin'">
+						0 sellers · 0 buyers/tenants · 0 admin
+					</p>
+				</article>
+				<article class="stat-card">
+					<span class="stat-label">Open reports</span>
+					<strong class="stat-value" th:text="${summary.openReportCount}">0</strong>
+					<p class="stat-sub" th:text="${summary.oldestReportLabel}">No open reports</p>
+				</article>
+				<article class="stat-card">
+					<span class="stat-label">Suspended users</span>
+					<strong class="stat-value" th:text="${summary.suspendedUsers}">0</strong>
+					<p class="stat-sub" th:text="${summary.deactivatedUsers} + ' deactivated'">0 deactivated</p>
+				</article>
+			</section>
+
+			<!-- Waiting for approval -->
+			<section class="panel-card" id="waiting-approval">
+				<div class="panel-header">
+					<div class="panel-title-wrap">
+						<h2>Waiting for approval</h2>
+						<span class="count-pill count-pill-amber" th:text="${summary.pendingCount}">0</span>
+					</div>
+					<a class="panel-link" th:href="@{/admin/properties}">All Properties</a>
+				</div>
+
+				<div class="queue-list" th:if="${!summary.pendingItems.isEmpty()}">
+					<div class="queue-row" th:each="item : ${summary.pendingItems}">
+						<div class="prop-thumb" aria-hidden="true">
+							<!-- Commercial thumbnail -->
+							<svg th:if="${item.thumbType == 'commercial'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+								<rect width="120" height="84" fill="#c7d8fa"/>
+								<rect x="0" y="68" width="120" height="16" fill="#94a3b8" opacity="0.35"/>
+								<rect x="20" y="24" width="80" height="48" fill="#ffffff"/>
+								<rect x="16" y="20" width="88" height="16" fill="#3b73f5"/>
+								<rect x="30" y="44" width="60" height="28" fill="#dbeafe"/>
+								<rect x="52" y="48" width="16" height="24" fill="#93c5fd"/>
+							</svg>
+							<!-- Townhouse thumbnail -->
+							<svg th:unless="${item.thumbType == 'commercial'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+								<defs>
+									<linearGradient id="admGold" x1="0" y1="0" x2="0" y2="1">
+										<stop offset="0%" stop-color="#f2d672"/>
+										<stop offset="100%" stop-color="#fbf3cb"/>
+									</linearGradient>
+								</defs>
+								<rect width="120" height="84" fill="url(#admGold)"/>
+								<rect x="0" y="70" width="120" height="14" fill="#357268"/>
+								<rect x="36" y="34" width="48" height="16" fill="#f1f5f9"/>
+								<rect x="32" y="31" width="56" height="4" fill="#334155"/>
+								<rect x="44" y="38" width="32" height="9" fill="#cbe0fb"/>
+								<rect x="18" y="49" width="84" height="22" fill="#ffffff"/>
+								<rect x="14" y="46" width="92" height="4" fill="#334155"/>
+								<rect x="26" y="54" width="28" height="12" fill="#cbe0fb"/>
+								<rect x="66" y="54" width="28" height="12" fill="#cbe0fb"/>
+							</svg>
+						</div>
+
+						<div class="queue-info">
+							<strong th:text="${item.title}">Warehouse with Office Suite</strong>
+							<p th:text="${item.metaLine}">Mandalay · Commercial · For sale · MMK 890,000,000 (8,900 lakhs)</p>
+							<small th:text="${item.submittedLine}">by David Chen · submitted 4 days ago</small>
+						</div>
+
+						<div class="queue-actions">
+							<a class="btn-admin btn-outline" th:href="@{/admin/properties(status='PENDING')}">Review</a>
+							<form th:action="@{/admin/properties/{id}/reject(id=${item.propertyId})}" method="post">
+								<button class="btn-admin btn-reject" type="submit">Reject</button>
+							</form>
+							<form th:action="@{/admin/properties/{id}/approve(id=${item.propertyId})}" method="post">
+								<button class="btn-admin btn-approve" type="submit">Approve</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<p class="empty-queue" th:if="${summary.pendingItems.isEmpty()}">
+					All caught up — no properties are waiting for approval.
+				</p>
+			</section>
+
+			<!-- Reported properties -->
+			<section class="panel-card" id="reported-properties">
+				<div class="panel-header">
+					<div class="panel-title-wrap">
+						<h2>Reported properties</h2>
+						<span class="count-pill count-pill-rose" th:text="${summary.openReportCount}">0</span>
+					</div>
+					<a class="panel-link" href="#reported-properties">All reports</a>
+				</div>
+
+				<div class="queue-list" th:if="${!summary.reportedItems.isEmpty()}">
+					<div class="queue-row" th:each="report : ${summary.reportedItems}">
+						<span class="report-count-box" th:text="${report.reportCount}">1</span>
+						<div class="queue-info">
+							<strong th:text="${report.propertyTitle}">Luxury Golden Valley Villa</strong>
+							<p th:text="${report.detailLine}">Reported 3 times · "Price looks fake"</p>
+						</div>
+						<div class="queue-actions">
+							<a class="btn-admin btn-approve" href="#reported-properties">Review report</a>
+						</div>
+					</div>
+				</div>
+
+				<p class="empty-queue" th:if="${summary.reportedItems.isEmpty()}">
+					No open property reports right now.
+				</p>
+			</section>
+		</main>
+	</div>
+</body>
+</html>

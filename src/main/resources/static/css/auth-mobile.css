@@ -1,0 +1,27 @@
+@media ( max-width : 720px) {
+ .auth-layout {
+		grid-template-columns: minmax(0, 1fr);
+		
+	}
+	.promo-panel {
+		 display: none;
+	}
+}
+
+@media ( max-width : 650px) {
+	.auth-layout {
+		min-height: 100svh;
+		
+	}
+.form-side, .register-layout .form-side {
+width: 100%;
+		min-height: calc(100svh - 24px);
+		
+	}
+.auth-content {
+		width: 100%;
+		 max-width: 410px;
+		
+	}
+	
+}

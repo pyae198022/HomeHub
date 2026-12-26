@@ -1,0 +1,54 @@
+.filter-heading button {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--blue);
+	font: 500 12px "DM Sans", sans-serif;
+	cursor: pointer
+}
+
+.pagination button {
+	min-width: 37px;
+	height: 36px;
+	padding: 0 11px;
+	border: 1px solid #cdd8e7;
+	border-radius: 8px;
+	background: #fff;
+	color: #17233a;
+	font: 12px "DM Sans", sans-serif;
+	cursor: pointer
+}
+
+.pagination button.current {
+	border-color: var(--blue);
+	background: var(--blue);
+	color: white
+}
+
+.empty-results button {
+	margin-top: 15px;
+	padding: 9px 13px;
+	border: 1px solid #cdd8e7;
+	border-radius: 7px;
+	background: #fff;
+	color: var(--blue);
+	font: 700 12px "DM Sans", sans-serif;
+	cursor: pointer
+}
+
+.property-card[hidden] {
+	display: none !important
+}
+
+.property-cover.cover-blue .cover-roof {
+	background: #34475d
+}
+
+.property-cover.cover-gold .cover-roof {
+	background: #384451
+}
+
+.property-cover.cover-blue .cover-main b, .property-cover.cover-gold .cover-main b
+	{
+	display: none
+}
