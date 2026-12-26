@@ -11,60 +11,60 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Setter
 public class PropertyForm {
 
-    @NotNull(message = "RENT သို့မဟုတ် SALE ရွေးပါ")
-    @Pattern(regexp = "RENT|SALE", message = "RENT သို့မဟုတ် SALE သာ ရွေးနိုင်ပါတယ်")
+    @NotNull(message = "Choose RENT or SALE")
+    @Pattern(regexp = "RENT|SALE", message = "Listing type must be RENT or SALE")
     private String listingType = "RENT";
 
-    @NotBlank(message = "ခေါင်းစဉ် ထည့်ပါ")
-    @Size(max = 255, message = "ခေါင်းစဉ် ရှည်လွန်းပါတယ်")
+    @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must be 255 characters or less")
     private String title;
 
-    @NotBlank(message = "Property အမျိုးအစား ရွေးပါ")
+    @NotBlank(message = "Property type is required")
     @Size(max = 50)
     private String propertyType = "Apartment";
 
-    // RENT ဆိုရင် တစ်လငှားခ၊ SALE ဆိုရင် ရောင်းဈေး (MMK)
-    @NotNull(message = "ဈေးနှုန်း ထည့်ပါ")
-    @Positive(message = "ဈေးနှုန်းက 0 ထက် ကြီးရပါမယ်")
-    @Digits(integer = 12, fraction = 2, message = "ဈေးနှုန်း ကြီးလွန်းပါတယ်")
+    // Monthly rent for RENT, sale price for SALE (MMK)
+    @NotNull(message = "Price is required")
+    @Positive(message = "Price must be greater than 0")
+    @Digits(integer = 12, fraction = 2, message = "Price is too large")
     private BigDecimal price;
 
-    // ---- RENT အတွက်ပဲ သုံးမယ့် field ၃ ခု ----
-    @Min(value = 1, message = "Deposit ကို 1 လမှ 3 လအတွင်း ရွေးပါ")
-    @Max(value = 3, message = "Deposit ကို 1 လမှ 3 လအတွင်း ရွေးပါ")
+    // ---- RENT only ----
+    @Min(value = 1, message = "Deposit must be 1 to 3 months")
+    @Max(value = 3, message = "Deposit must be 1 to 3 months")
     private Integer depositMonths = 2;
 
-    @Min(value = 1, message = "အနည်းဆုံး 1 လ ဖြစ်ရပါမယ်")
-    private Integer minimumLease = 12;      // လ
+    @Min(value = 1, message = "Minimum lease must be at least 1 month")
+    private Integer minimumLease = 12;      // months
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate availableFrom;
 
     // ---- Location and details ----
-    @NotBlank(message = "လိပ်စာ ထည့်ပါ")
-    @Size(max = 255, message = "လိပ်စာ ရှည်လွန်းပါတယ်")
+    @NotBlank(message = "Address is required")
+    @Size(max = 255, message = "Address must be 255 characters or less")
     private String address;
 
-    @NotBlank(message = "တိုင်း/ပြည်နယ် ထည့်ပါ")
-    @Size(max = 100, message = "စာလုံး 100 ထက် မကျော်ရပါ")
+    @NotBlank(message = "State / Region is required")
+    @Size(max = 100, message = "Must be 100 characters or less")
     private String region;
 
-    @NotBlank(message = "မြို့ ထည့်ပါ")
-    @Size(max = 100, message = "စာလုံး 100 ထက် မကျော်ရပါ")
+    @NotBlank(message = "City is required")
+    @Size(max = 100, message = "Must be 100 characters or less")
     private String city;
 
-    @NotBlank(message = "မြို့နယ် ထည့်ပါ")
-    @Size(max = 100, message = "စာလုံး 100 ထက် မကျော်ရပါ")
+    @NotBlank(message = "Township is required")
+    @Size(max = 100, message = "Must be 100 characters or less")
     private String township;
 
-    @Min(value = 0, message = "အနုတ် မဖြစ်ရပါ")
+    @Min(value = 0, message = "Must be 0 or more")
     private Integer bedrooms;
 
-    @Min(value = 0, message = "အနုတ် မဖြစ်ရပါ")
+    @Min(value = 0, message = "Must be 0 or more")
     private Integer bathrooms;
 
-    @PositiveOrZero(message = "အနုတ် မဖြစ်ရပါ")
-    @Digits(integer = 10, fraction = 2, message = "ဧရိယာ ကြီးလွန်းပါတယ်")
+    @PositiveOrZero(message = "Must be 0 or more")
+    @Digits(integer = 10, fraction = 2, message = "Area is too large")
     private BigDecimal areaSqft;
 
     private String description;

@@ -15,7 +15,6 @@ public class PropertyServiceImpl implements PropertyService {
 
     private final PropertyRepository propertyRepository;
 
-    // Constructor Injection: Spring က အလိုအလျောက် ထည့်ပေးတယ်
     public PropertyServiceImpl(PropertyRepository propertyRepository) {
         this.propertyRepository = propertyRepository;
     }
@@ -23,7 +22,7 @@ public class PropertyServiceImpl implements PropertyService {
     @Override
     public Property createProperty(PropertyForm form, User seller) {
 
-        // 1. Form ထဲက data ကို Entity ထဲ ကူးထည့်
+        // Copy form data to the entity
         Property property = new Property();
         property.setListingType(form.getListingType());
         property.setTitle(form.getTitle());
@@ -38,22 +37,21 @@ public class PropertyServiceImpl implements PropertyService {
         property.setAreaSqft(form.getAreaSqft());
         property.setDescription(form.getDescription());
 
-        // 2. RENT ဆိုမှ သိမ်း၊ SALE ဆိုရင် null
+        // RENT only fields stay null for SALE
         if ("RENT".equals(form.getListingType())) {
             if (form.getDepositMonths() != null) {
-                // ဥပမာ 2,400,000 x 2 လ = 4,800,000
+                // e.g. 2,400,000 x 2 months = 4,800,000
                 property.setDeposit(form.getPrice().multiply(BigDecimal.valueOf(form.getDepositMonths())));
             }
             property.setMinimumLease(form.getMinimumLease());
             property.setAvailableFrom(form.getAvailableFrom());
         }
 
-        // 3. စည်းမျဉ်းများ (business rules)
+        // New listings wait for admin approval
         property.setSeller(seller);
-        property.setApprovalStatus(PropertyApprovalStatus.PENDING);     // Admin approve မလုပ်မချင်း မပြ
+        property.setApprovalStatus(PropertyApprovalStatus.PENDING);
         property.setAvailabilityStatus(PropertyAvailabilityStatus.AVAILABLE);
 
-        // 4. Database ထဲ သိမ်း (INSERT INTO properties ...)
         return propertyRepository.save(property);
     }
 }

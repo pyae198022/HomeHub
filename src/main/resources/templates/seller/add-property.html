@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Add a property | Keystone Estates</title>
+  <title>Add a property | HomeHub</title>
   <style>
     :root {
       --blue: #2563eb; --blue-soft: #eff6ff; --ink: #0f172a; --text: #334155;
@@ -101,9 +101,9 @@
   <div>
     <a class="brand" th:href="@{/seller/dashboard}">
       <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg></span>
-      <span>Keystone <b>Estates</b></span>
+      <span>Home<b>Hub</b></span>
     </a>
-    <!-- ဒီ link တွေက Hein Khant ရဲ့ SellerController URL တွေပါ -->
+    <!-- These URLs come from SellerController -->
     <nav aria-label="Seller navigation">
       <a class="nav-item" th:href="@{/seller/dashboard}">Dashboard</a>
       <a class="nav-item active" th:href="@{/seller/propert/list}">My listings</a>
@@ -128,7 +128,7 @@
     <form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post">
 
       <div class="notice ok" th:if="${successMessage}" th:text="${successMessage}"></div>
-      <div class="notice bad" th:if="${#fields.hasErrors('*')}">အနီရောင်ပြထားတဲ့ အကွက်တွေကို ပြင်ပါ။</div>
+      <div class="notice bad" th:if="${#fields.hasErrors('*')}">Please fix the fields shown in red.</div>
 
       <section class="card">
         <h2>What do you want to do?</h2>
@@ -243,7 +243,7 @@
         </div>
       </section>
 
-      <!-- TODO: Photos အပိုင်း (Upload property images - Pyae Sone) ဒီနေရာမှာ ထည့်ရန် -->
+      <!-- TODO: add the Photos section here (upload property images) -->
 
       <div class="actions">
         <button class="btn primary" type="submit">Submit for approval</button>

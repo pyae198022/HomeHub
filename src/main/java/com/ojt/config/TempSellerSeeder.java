@@ -24,7 +24,7 @@ public class TempSellerSeeder implements CommandLineRunner  {
             User seller = new User();
             seller.setFullName("Test Seller");
             seller.setEmail("test.seller@homehub.local");
-            seller.setPassword("not-used-yet");    // TODO: login မရှိသေးလို့ ယာယီ (ဒီ user နဲ့ login ဝင်လို့ မရ)
+            seller.setPassword("not-used-yet");    // TODO: temporary, this user cannot log in
             seller.setRole(UserRole.SELLER);
             seller.setStatus(UserStatus.ACTIVE);
             userRepository.save(seller);
