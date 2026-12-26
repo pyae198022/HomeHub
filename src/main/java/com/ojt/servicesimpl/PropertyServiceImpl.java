@@ -4,31 +4,23 @@ import com.ojt.dto.PropertyForm;
 import com.ojt.enums.PropertyApprovalStatus;
 import com.ojt.enums.PropertyAvailabilityStatus;
 import com.ojt.model.Property;
-import com.ojt.model.PropertyImage;
 import com.ojt.model.User;
 import com.ojt.repo.PropertyRepository;
-import com.ojt.services.ImageStorageService;
 import com.ojt.services.PropertyService;
 import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class PropertyServiceImpl implements PropertyService {
 
     private final PropertyRepository propertyRepository;
-    private final ImageStorageService imageStorageService;
 
     // Constructor Injection: Spring က အလိုအလျောက် ထည့်ပေးတယ်
-    public PropertyServiceImpl(PropertyRepository propertyRepository,
-                               ImageStorageService imageStorageService) {
+    public PropertyServiceImpl(PropertyRepository propertyRepository) {
         this.propertyRepository = propertyRepository;
-        this.imageStorageService = imageStorageService;
     }
 
     @Override
-    @Transactional      // Property နဲ့ ပုံတွေ အကုန် save ဖြစ်၊ ဒါမှမဟုတ် ဘာမှ မဖြစ်
     public Property createProperty(PropertyForm form, User seller) {
 
         // 1. Form ထဲက data ကို Entity ထဲ ကူးထည့်
@@ -61,16 +53,7 @@ public class PropertyServiceImpl implements PropertyService {
         property.setApprovalStatus(PropertyApprovalStatus.PENDING);     // Admin approve မလုပ်မချင်း မပြ
         property.setAvailabilityStatus(PropertyAvailabilityStatus.AVAILABLE);
 
-        // 4. ပုံတွေ ထည့် (ပထမဆုံးပုံက cover)
-        for (MultipartFile photo : form.getPhotos()) {
-            PropertyImage image = new PropertyImage();
-            image.setProperty(property);
-            image.setImageUrl(imageStorageService.save(photo));
-            image.setIsCover(property.getImages().isEmpty());
-            property.getImages().add(image);
-        }
-
-        // 5. Database ထဲ သိမ်း (ပုံတွေကိုပါ cascade နဲ့ တစ်ခါတည်း သိမ်းတယ်)
+        // 4. Database ထဲ သိမ်း (INSERT INTO properties ...)
         return propertyRepository.save(property);
     }
 }

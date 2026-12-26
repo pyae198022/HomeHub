@@ -70,19 +70,6 @@
     .notice.bad { background: #fee2e2; color: #991b1b; }
     [hidden] { display: none !important; }
 
-    /* Photos */
-    .photos-head { display: flex; justify-content: space-between; }
-    .photos-head span { color: var(--muted); font-size: 13px; }
-    .photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .photo, .add-photo { position: relative; height: 110px; border-radius: 8px; overflow: hidden; }
-    .photo img { width: 100%; height: 100%; object-fit: cover; }
-    .photo .cover { position: absolute; top: 8px; left: 8px; padding: 5px 9px; border-radius: 5px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; }
-    .photo button { position: absolute; top: 8px; right: 8px; width: 27px; height: 24px; border: 0; border-radius: 5px; background: #fff; font-weight: 700; cursor: pointer; }
-    .add-photo { display: grid; place-content: center; text-align: center; border: 2px dashed #93c5fd; background: var(--blue-soft); color: var(--blue); font-weight: 600; cursor: pointer; }
-    .add-photo small { margin-top: 4px; color: var(--muted); font-weight: 400; }
-    .add-photo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-    .add-photo:focus-within { outline: 3px solid #bfdbfe; }
-
     .actions { display: flex; gap: 12px; margin-top: 24px; }
     .btn { display: inline-flex; align-items: center; height: 52px; padding: 0 29px; border: 1px solid var(--field); border-radius: 8px; background: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
     .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
@@ -105,7 +92,6 @@
       main { padding: 22px 16px; }
       .half, .third { grid-column: span 6; }
       .choices { grid-template-columns: 1fr; }
-      .photos { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -139,11 +125,10 @@
   <p class="subtitle">Fill in the details. You can edit them later.</p>
 
   <div class="page">
-    <!-- enctype="multipart/form-data" မပါရင် ပုံတွေ မရောက်ပါ -->
-    <form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post" enctype="multipart/form-data">
+    <form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post">
 
       <div class="notice ok" th:if="${successMessage}" th:text="${successMessage}"></div>
-      <div class="notice bad" th:if="${#fields.hasErrors('*')}">အနီရောင်ပြထားတဲ့ အကွက်တွေကို ပြင်ပါ။ ပုံတွေကိုလည်း ပြန်ရွေးပါ။</div>
+      <div class="notice bad" th:if="${#fields.hasErrors('*')}">အနီရောင်ပြထားတဲ့ အကွက်တွေကို ပြင်ပါ။</div>
 
       <section class="card">
         <h2>What do you want to do?</h2>
@@ -258,16 +243,7 @@
         </div>
       </section>
 
-      <section class="card">
-        <div class="photos-head"><h2>Photos</h2><span id="photoCount">0 of 10 selected</span></div>
-        <div class="photos" id="photoList">
-          <label class="add-photo" id="addPhoto">+ Add photos<small>JPG or PNG, max 5 MB</small>
-            <input type="file" id="photos" name="photos" accept="image/jpeg,image/png" multiple>
-          </label>
-        </div>
-        <div class="error" id="photoError"></div>
-        <div class="error" th:errors="*{photos}"></div>
-      </section>
+      <!-- TODO: Photos အပိုင်း (Upload property images - Pyae Sone) ဒီနေရာမှာ ထည့်ရန် -->
 
       <div class="actions">
         <button class="btn primary" type="submit">Submit for approval</button>
@@ -308,72 +284,6 @@
   document.querySelectorAll('input[name="listingType"]').forEach(r => r.addEventListener('change', refresh));
   price.addEventListener('input', refresh);
   refresh();
-
-  // ---------- Photos ----------
-  const MAX_PHOTOS = 10;
-  const MAX_SIZE = 5 * 1024 * 1024;
-  const input = document.getElementById('photos');
-  const list = document.getElementById('photoList');
-  const addBox = document.getElementById('addPhoto');
-  const photoError = document.getElementById('photoError');
-  let selected = [];
-
-  input.addEventListener('change', () => {
-    photoError.textContent = '';
-    for (const file of input.files) {
-      if (!['image/jpeg', 'image/png'].includes(file.type)) {
-        photoError.textContent = 'JPG သို့မဟုတ် PNG ပုံသာ တင်နိုင်ပါတယ်';
-      } else if (file.size > MAX_SIZE) {
-        photoError.textContent = file.name + ' က 5 MB ထက် ကြီးနေပါတယ်';
-      } else if (selected.length >= MAX_PHOTOS) {
-        photoError.textContent = 'ပုံ 10 ပုံထက် မကျော်ရပါ';
-      } else {
-        selected.push(file);
-      }
-    }
-    showPhotos();
-  });
-
-  function showPhotos() {
-    // ရွေးထားတဲ့ပုံတွေကို input ထဲ ပြန်ထည့် (submit လုပ်ရင် ဒါတွေ ပါသွားမယ်)
-    const data = new DataTransfer();
-    selected.forEach(file => data.items.add(file));
-    input.files = data.files;
-
-    list.querySelectorAll('.photo').forEach(el => {
-      URL.revokeObjectURL(el.querySelector('img').src);
-      el.remove();
-    });
-
-    selected.forEach((file, index) => {
-      const box = document.createElement('div');
-      box.className = 'photo';
-
-      const img = document.createElement('img');
-      img.src = URL.createObjectURL(file);
-      img.alt = file.name;
-      box.append(img);
-
-      if (index === 0) {
-        const cover = document.createElement('span');
-        cover.className = 'cover';
-        cover.textContent = 'Cover';
-        box.append(cover);
-      }
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = '×';
-      remove.setAttribute('aria-label', 'Remove ' + file.name);
-      remove.addEventListener('click', () => { selected.splice(index, 1); showPhotos(); });
-      box.append(remove);
-
-      list.insertBefore(box, addBox);
-    });
-
-    document.getElementById('photoCount').textContent = selected.length + ' of ' + MAX_PHOTOS + ' selected';
-    addBox.hidden = selected.length >= MAX_PHOTOS;
-  }
 </script>
 </body>
 </html>

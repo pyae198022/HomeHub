@@ -3,12 +3,9 @@ package com.ojt.dto;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.multipart.MultipartFile;
 
 @Getter
 @Setter
@@ -71,7 +68,4 @@ public class PropertyForm {
     private BigDecimal areaSqft;
 
     private String description;
-
-    // ပထမဆုံးပုံက cover ဖြစ်မယ်
-    private List<MultipartFile> photos = new ArrayList<>();
 }
