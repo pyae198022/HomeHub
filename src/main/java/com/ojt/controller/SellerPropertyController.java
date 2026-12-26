@@ -1,11 +1,11 @@
 package com.ojt.controller;
 
 import com.ojt.dto.PropertyForm;
-import com.ojt.enums.UserRole;
 import com.ojt.model.User;
-import com.ojt.repo.UserRepository;
+import com.ojt.security.CustomUserDetails;
 import com.ojt.services.PropertyService;
 import jakarta.validation.Valid;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,22 +17,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class SellerPropertyController {
 
     private final PropertyService propertyService;
-    private final UserRepository userRepository;    // TODO: remove when login is ready
 
-    public SellerPropertyController(PropertyService propertyService,
-                                    UserRepository userRepository) {
+    public SellerPropertyController(PropertyService propertyService) {
         this.propertyService = propertyService;
-        this.userRepository = userRepository;
     }
 
-    // Makes ${seller} available in the page
-    // TODO: replace with the logged-in seller when login is ready
+    // Logged-in seller, also available in the page as ${seller}
     @ModelAttribute("seller")
-    public User currentSeller() {
-        return userRepository.findAll().stream()
-                .filter(user -> user.getRole() == UserRole.SELLER)
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("No seller user found"));
+    public User currentSeller(@AuthenticationPrincipal CustomUserDetails principal) {
+        return principal.getUser();
     }
 
     // Show the form

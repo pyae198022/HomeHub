@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8fafc" />
+<title>Properties · HomeHub Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/admin-dashboard.css}" />
+</head>
+<body>
+	<div class="admin-shell">
+		<aside class="admin-sidebar">
+			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
+				<span class="admin-brand-icon" aria-hidden="true">
+					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="hhLogoGradAdmin" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+								<stop offset="0%" stop-color="#3b73f5"/>
+								<stop offset="100%" stop-color="#1d44b8"/>
+							</linearGradient>
+						</defs>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmin)"/>
+						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+						<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+					</svg>
+				</span>
+				<span class="admin-brand-text">Home<span>Hub</span></span>
+			</a>
+
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a class="admin-nav-item" th:href="@{/admin/dashboard}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Dashboard</span>
+				</a>
+				<a class="admin-nav-item active" th:href="@{/admin/properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Properties</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/dashboard#reported-properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Reports</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/users}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Users</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/settings}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Settings</span>
+				</a>
+			</nav>
+
+			<a class="admin-user-footer" th:href="@{/admin/settings}">
+				<span class="admin-avatar" th:text="${adminInitials}">SA</span>
+				<div class="admin-user-copy">
+					<strong th:text="${adminName}">Site Administrator</strong>
+					<span>Admin</span>
+				</div>
+			</a>
+		</aside>
+
+		<main class="admin-main">
+			<header class="admin-page-header">
+				<h1>Properties</h1>
+				<p>
+					<span th:text="${summary.totalProperties}">0</span> properties total ·
+					<span th:text="${summary.pendingCount}">0</span> pending approval
+				</p>
+			</header>
+
+			<div class="admin-alert" th:if="${adminProfileSuccess}" th:text="${adminProfileSuccess}"></div>
+
+			<section class="panel-card">
+				<div class="panel-header">
+					<div class="panel-title-wrap">
+						<h2>Property listings</h2>
+					</div>
+					<nav class="admin-filter-tabs" aria-label="Filter by approval status">
+						<a th:href="@{/admin/properties}" th:classappend="${selectedStatus == 'ALL'} ? ' active' : ''">All</a>
+						<a th:href="@{/admin/properties(status='PENDING')}" th:classappend="${selectedStatus == 'PENDING'} ? ' active' : ''">Pending</a>
+						<a th:href="@{/admin/properties(status='APPROVED')}" th:classappend="${selectedStatus == 'APPROVED'} ? ' active' : ''">Approved</a>
+						<a th:href="@{/admin/properties(status='REJECTED')}" th:classappend="${selectedStatus == 'REJECTED'} ? ' active' : ''">Rejected</a>
+					</nav>
+				</div>
+
+				<div class="queue-list" th:if="${!properties.isEmpty()}">
+					<div class="queue-row" th:each="item : ${properties}">
+						<div class="prop-thumb" aria-hidden="true">
+							<svg th:if="${item.thumbType == 'commercial'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+								<rect width="120" height="84" fill="#c7d8fa"/>
+								<rect x="0" y="68" width="120" height="16" fill="#94a3b8" opacity="0.35"/>
+								<rect x="20" y="24" width="80" height="48" fill="#ffffff"/>
+								<rect x="16" y="20" width="88" height="16" fill="#3b73f5"/>
+								<rect x="30" y="44" width="60" height="28" fill="#dbeafe"/>
+								<rect x="52" y="48" width="16" height="24" fill="#93c5fd"/>
+							</svg>
+							<svg th:unless="${item.thumbType == 'commercial'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+								<defs>
+									<linearGradient id="admGoldProps" x1="0" y1="0" x2="0" y2="1">
+										<stop offset="0%" stop-color="#f2d672"/>
+										<stop offset="100%" stop-color="#fbf3cb"/>
+									</linearGradient>
+								</defs>
+								<rect width="120" height="84" fill="url(#admGoldProps)"/>
+								<rect x="0" y="70" width="120" height="14" fill="#357268"/>
+								<rect x="36" y="34" width="48" height="16" fill="#f1f5f9"/>
+								<rect x="32" y="31" width="56" height="4" fill="#334155"/>
+								<rect x="44" y="38" width="32" height="9" fill="#cbe0fb"/>
+								<rect x="18" y="49" width="84" height="22" fill="#ffffff"/>
+								<rect x="14" y="46" width="92" height="4" fill="#334155"/>
+								<rect x="26" y="54" width="28" height="12" fill="#cbe0fb"/>
+								<rect x="66" y="54" width="28" height="12" fill="#cbe0fb"/>
+							</svg>
+						</div>
+
+						<div class="queue-info">
+							<strong th:text="${item.title}">Warehouse with Office Suite</strong>
+							<p th:text="${item.metaLine}">Mandalay · Commercial · For sale · MMK 890,000,000</p>
+							<small th:text="${item.sellerLine}">by David Chen · listed 4 days ago</small>
+						</div>
+
+						<div class="queue-actions">
+							<span class="count-pill"
+								th:classappend="${item.approvalStatus == 'APPROVED' ? ' count-pill-amber' : (item.approvalStatus == 'REJECTED' ? ' count-pill-rose' : '')}"
+								th:text="${item.approvalStatus}">PENDING</span>
+							<form th:if="${item.approvalStatus == 'PENDING'}" th:action="@{/admin/properties/{id}/reject(id=${item.propertyId},from='properties')}" method="post">
+								<button class="btn-admin btn-reject" type="submit">Reject</button>
+							</form>
+							<form th:if="${item.approvalStatus == 'PENDING'}" th:action="@{/admin/properties/{id}/approve(id=${item.propertyId},from='properties')}" method="post">
+								<button class="btn-admin btn-approve" type="submit">Approve</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<p class="empty-queue" th:if="${properties.isEmpty()}">
+					No properties found for this filter.
+				</p>
+			</section>
+		</main>
+	</div>
+</body>
+</html>

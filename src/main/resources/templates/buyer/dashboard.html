@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#ffffff" />
+<title>Buy or rent a home · HomeHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/buyer-dashboard.css}" />
+</head>
+<body>
+	<header class="market-header">
+		<a class="market-brand" th:href="@{/buyer}" aria-label="HomeHub">
+			<span class="market-brand-icon" aria-hidden="true">
+				<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<defs>
+						<linearGradient id="hhLogoGradNav" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+							<stop offset="0%" stop-color="#3b73f5"/>
+							<stop offset="100%" stop-color="#1d44b8"/>
+						</linearGradient>
+					</defs>
+					<rect width="36" height="36" rx="9" fill="url(#hhLogoGradNav)"/>
+					<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+					<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+					<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+					<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+				</svg>
+			</span>
+			<span class="market-brand-text">Home<span>Hub</span></span>
+		</a>
+		<nav class="market-nav" aria-label="Property type">
+			<a class="selected" href="#" data-listing="sale">Buy</a>
+			<a href="#" data-listing="rent">Rent</a>
+		</nav>
+		<!-- Before login -->
+		<div class="market-account" th:unless="${isLoggedIn}">
+			<a class="market-signin" th:href="@{/auth/login}">Sign in</a>
+			<a class="market-create" th:href="@{/auth/register}">Create account</a>
+		</div>
+
+		<!-- After login (Buyer / Rent) -->
+		<div class="market-account market-account-authed" th:if="${isLoggedIn}">
+			<a class="market-account-link" href="#">Saved</a>
+			<a class="market-account-link" href="#">My activity</a>
+			<a class="user-avatar-pill" th:href="@{/profile}" th:text="${userInitials}" th:title="${userName}" aria-label="Your profile">EJ</a>
+		</div>
+	</header>
+
+	<main class="market-layout">
+		<aside class="filter-card" id="filter-panel">
+			<button class="mobile-filter-toggle" id="mobile-filter-toggle" type="button"
+				aria-expanded="false" aria-controls="property-filters">
+				<span class="filter-toggle-label">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M4 6h16M7 12h10M10 18h4"/>
+					</svg>
+					Filters
+				</span>
+				<span class="filter-toggle-chevron" aria-hidden="true"></span>
+			</button>
+			<form id="property-filters">
+				<div class="filter-heading">
+					<h1>Filters</h1>
+					<button id="reset-filters" type="reset">Reset</button>
+				</div>
+
+				<label class="filter-label" for="region">State / Region</label>
+				<div class="select-wrap">
+					<select id="region">
+						<option value="">All regions</option>
+						<option>Yangon</option>
+						<option>Mandalay</option>
+						<option>Shan</option>
+						<option>Mandalay Region</option>
+					</select>
+				</div>
+
+				<label class="filter-label" for="township">Township</label>
+				<div class="select-wrap">
+					<select id="township">
+						<option value="">All townships</option>
+						<option>Mayangone</option>
+						<option>Bahan</option>
+						<option>Kamayut</option>
+						<option>Pyin Oo Lwin</option>
+						<option>Kalaw</option>
+						<option>Chanayethazan</option>
+					</select>
+				</div>
+
+				<fieldset class="type-filter">
+					<legend>Property type</legend>
+					<label><input type="checkbox" value="house" /><span>House</span></label>
+					<label><input type="checkbox" value="apartment" /><span>Apartment</span></label>
+					<label><input type="checkbox" value="condo" /><span>Condo</span></label>
+					<label><input type="checkbox" value="land" /><span>Land</span></label>
+					<label><input type="checkbox" value="commercial" /><span>Commercial</span></label>
+				</fieldset>
+
+				<div class="price-filter">
+					<label class="filter-label" for="min-price">Price (lakhs)</label>
+					<div class="price-inputs">
+						<input id="min-price" type="number" min="0" placeholder="Min" />
+						<input id="max-price" type="number" min="0" placeholder="Max" />
+					</div>
+				</div>
+
+				<fieldset class="bed-filter">
+					<legend>Bedrooms</legend>
+					<div class="bed-options">
+						<label><input type="radio" name="bedrooms" value="0" checked /><span>Any</span></label>
+						<label><input type="radio" name="bedrooms" value="1" /><span>1+</span></label>
+						<label><input type="radio" name="bedrooms" value="2" /><span>2+</span></label>
+						<label><input type="radio" name="bedrooms" value="3" /><span>3+</span></label>
+						<label><input type="radio" name="bedrooms" value="4" /><span>4+</span></label>
+					</div>
+				</fieldset>
+
+				<button class="apply-filters" type="submit">
+					Show <span id="filtered-count">5</span> properties
+				</button>
+			</form>
+		</aside>
+
+		<section class="results-area">
+			<form class="search-row" id="search-form">
+				<input id="search-query" type="search"
+					placeholder="Search by city, township, address or keyword"
+					aria-label="Search properties" />
+				<button type="submit">Search</button>
+			</form>
+
+			<div class="results-heading">
+				<div>
+					<h2 id="results-title">Properties for sale</h2>
+					<p>
+						<strong id="result-count">5</strong> properties · every listing is approved by an admin
+					</p>
+				</div>
+				<label class="sort-control">
+					<span class="sr-only">Sort properties</span>
+					<span class="sort-select-wrap">
+						<select id="sort-by">
+							<option value="newest">Sort: Newest</option>
+							<option value="price-low">Price: Low to high</option>
+							<option value="price-high">Price: High to low</option>
+						</select>
+					</span>
+				</label>
+			</div>
+
+			<div class="property-grid" id="property-grid">
+				<!-- Card 1: Pitched-roof family house -->
+				<article class="property-card" data-listing="sale"
+					data-region="Yangon" data-township="Mayangone" data-type="house"
+					data-price="4850" data-beds="4" data-date="7">
+					<div class="property-cover">
+						<span class="sale-badge">For sale</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#a5c8f2"/>
+									<stop offset="100%" stop-color="#dcebfb"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky1)"/>
+							<polygon points="0,235 95,120 205,215 320,105 420,210 420,245 0,245" fill="#90ad89"/>
+							<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+							<!-- House -->
+							<rect x="132" y="128" width="156" height="104" fill="#ffffff"/>
+							<polygon points="104,132 210,48 316,132" fill="#213575"/>
+							<rect x="150" y="148" width="38" height="34" fill="#dcebff"/>
+							<rect x="232" y="148" width="38" height="34" fill="#dcebff"/>
+							<rect x="196" y="182" width="28" height="50" fill="#e59e36"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 485,000,000</strong>
+						<small class="price-lakhs">4,850 lakhs</small>
+						<h3>Sunny Family Home with Garden</h3>
+						<p class="property-meta">4 bed · 2.5 bath · Mayangone, Yangon</p>
+					</div>
+				</article>
+
+				<!-- Card 2: Modern villa on cyan sky -->
+				<article class="property-card" data-listing="sale"
+					data-region="Yangon" data-township="Bahan" data-type="house"
+					data-price="12500" data-beds="5" data-date="6">
+					<div class="property-cover">
+						<span class="sale-badge">For sale</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#8ecbe8"/>
+									<stop offset="100%" stop-color="#daf0f7"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky2)"/>
+							<polygon points="0,232 105,125 225,222 335,132 420,224 420,242 0,242" fill="#82ad9b"/>
+							<rect x="0" y="232" width="420" height="28" fill="#3a7d3b"/>
+							<!-- Modern flat-roof house -->
+							<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+							<rect x="122" y="102" width="176" height="9" fill="#334155"/>
+							<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+							<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+							<rect x="68" y="150" width="284" height="10" fill="#334155"/>
+							<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+							<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 1,250,000,000</strong>
+						<small class="price-lakhs">12,500 lakhs</small>
+						<h3>Luxury Golden Valley Villa</h3>
+						<p class="property-meta">5 bed · 4.5 bath · Bahan, Yangon</p>
+					</div>
+				</article>
+
+				<!-- Card 3: Modern bungalow on golden sky -->
+				<article class="property-card" data-listing="sale"
+					data-region="Mandalay Region" data-township="Pyin Oo Lwin"
+					data-type="house" data-price="6120" data-beds="3" data-date="5">
+					<div class="property-cover">
+						<span class="sale-badge">For sale</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#f2d672"/>
+									<stop offset="100%" stop-color="#fbf3cb"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky3)"/>
+							<polygon points="0,235 110,122 230,220 340,128 420,218 420,242 0,242" fill="#89ab9a"/>
+							<rect x="0" y="232" width="420" height="28" fill="#357268"/>
+							<!-- Modern flat-roof bungalow -->
+							<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+							<rect x="122" y="102" width="176" height="9" fill="#334155"/>
+							<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+							<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+							<rect x="68" y="150" width="284" height="10" fill="#334155"/>
+							<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+							<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 612,000,000</strong>
+						<small class="price-lakhs">6,120 lakhs</small>
+						<h3>Colonial-Era Bungalow</h3>
+						<p class="property-meta">3 bed · 2 bath · Pyin Oo Lwin</p>
+					</div>
+				</article>
+
+				<!-- Card 4: Land lot hills -->
+				<article class="property-card" data-listing="sale"
+					data-region="Shan" data-township="Kalaw" data-type="land"
+					data-price="1450" data-beds="0" data-date="4">
+					<div class="property-cover">
+						<span class="sale-badge">For sale</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#c3e5f0"/>
+									<stop offset="100%" stop-color="#ecf7f2"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky4)"/>
+							<polygon points="0,232 108,82 225,215 335,70 420,192 420,242 0,242" fill="#d0dcc6"/>
+							<polygon points="0,232 155,148 310,232 395,120 420,160 420,242 0,242" fill="#b7cba6"/>
+							<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+							<circle cx="88" cy="186" r="15" fill="#1b4d2b"/>
+							<circle cx="304" cy="202" r="15" fill="#1b4d2b"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 145,000,000</strong>
+						<small class="price-lakhs">1,450 lakhs</small>
+						<h3>Two-Acre Building Lot</h3>
+						<p class="property-meta">2 acres · Kalaw Road, Taunggyi</p>
+					</div>
+				</article>
+
+				<!-- Card 5: Bright City Apartment (page 2) -->
+				<article class="property-card" data-listing="sale"
+					data-region="Yangon" data-township="Kamayut" data-type="apartment"
+					data-price="3280" data-beds="2" data-date="3">
+					<div class="property-cover">
+						<span class="sale-badge">For sale</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#8ecbe8"/>
+									<stop offset="100%" stop-color="#daf0f7"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky5)"/>
+							<polygon points="0,232 105,125 225,222 335,132 420,224 420,242 0,242" fill="#82ad9b"/>
+							<rect x="0" y="232" width="420" height="28" fill="#3a7d3b"/>
+							<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+							<rect x="122" y="102" width="176" height="9" fill="#334155"/>
+							<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+							<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+							<rect x="68" y="150" width="284" height="10" fill="#334155"/>
+							<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+							<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 328,000,000</strong>
+						<small class="price-lakhs">3,280 lakhs</small>
+						<h3>Bright City Apartment</h3>
+						<p class="property-meta">2 bed · 2 bath · Kamayut, Yangon</p>
+					</div>
+				</article>
+
+				<!-- Card 6: Rental Condo -->
+				<article class="property-card" data-listing="rent"
+					data-region="Yangon" data-township="Bahan" data-type="condo"
+					data-price="45" data-beds="2" data-date="2">
+					<div class="property-cover">
+						<span class="sale-badge">For rent</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky6" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#f2d672"/>
+									<stop offset="100%" stop-color="#fbf3cb"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky6)"/>
+							<polygon points="0,235 110,122 230,220 340,128 420,218 420,242 0,242" fill="#89ab9a"/>
+							<rect x="0" y="232" width="420" height="28" fill="#357268"/>
+							<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+							<rect x="122" y="102" width="176" height="9" fill="#334155"/>
+							<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+							<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+							<rect x="68" y="150" width="284" height="10" fill="#334155"/>
+							<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+							<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 4,500,000 / mo</strong>
+						<small class="price-lakhs">45 lakhs / month</small>
+						<h3>Quiet Bahan City Condo</h3>
+						<p class="property-meta">2 bed · 2 bath · Bahan, Yangon</p>
+					</div>
+				</article>
+
+				<!-- Card 7: Rental House -->
+				<article class="property-card" data-listing="rent"
+					data-region="Mandalay" data-township="Chanayethazan"
+					data-type="house" data-price="28" data-beds="3" data-date="1">
+					<div class="property-cover">
+						<span class="sale-badge">For rent</span>
+						<a class="favorite-guest" th:href="@{/auth/login}" aria-label="Sign in to save this home">
+							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+						</a>
+						<svg viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+							<defs>
+								<linearGradient id="sky7" x1="0" y1="0" x2="0" y2="1">
+									<stop offset="0%" stop-color="#a5c8f2"/>
+									<stop offset="100%" stop-color="#dcebfb"/>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="url(#sky7)"/>
+							<polygon points="0,235 95,120 205,215 320,105 420,210 420,245 0,245" fill="#90ad89"/>
+							<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+							<rect x="132" y="128" width="156" height="104" fill="#ffffff"/>
+							<polygon points="104,132 210,48 316,132" fill="#213575"/>
+							<rect x="150" y="148" width="38" height="34" fill="#dcebff"/>
+							<rect x="232" y="148" width="38" height="34" fill="#dcebff"/>
+							<rect x="196" y="182" width="28" height="50" fill="#e59e36"/>
+						</svg>
+					</div>
+					<div class="property-details">
+						<strong class="property-price">MMK 2,800,000 / mo</strong>
+						<small class="price-lakhs">28 lakhs / month</small>
+						<h3>Garden Lane Rental Home</h3>
+						<p class="property-meta">3 bed · 2 bath · Chanayethazan, Mandalay</p>
+					</div>
+				</article>
+			</div>
+
+			<div class="empty-results" id="empty-results" hidden>
+				<span>⌂</span>
+				<h3>No properties match those filters</h3>
+				<p>Try changing your search or clearing a few filters.</p>
+				<button id="empty-reset" type="button">Clear filters</button>
+			</div>
+			<nav class="pagination" id="pagination" aria-label="Property pages"></nav>
+		</section>
+	</main>
+
+	<footer class="market-footer">
+		<span>© 2026 HomeHub</span>
+		<nav>
+			<a href="#" data-listing="sale">Buy</a>
+			<a href="#" data-listing="rent">Rent</a>
+			<a th:href="@{/auth/register}">Sell</a>
+			<a th:href="@{/auth/login}">Help</a>
+			<a th:href="@{/auth/login}">Contact</a>
+		</nav>
+	</footer>
+	<script th:src="@{/js/buyer-dashboard.js}" defer></script>
+</body>
+</html>
