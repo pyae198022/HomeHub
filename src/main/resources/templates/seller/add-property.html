@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add property - HomeHub</title>
+    <style>
+        body  { font-family: sans-serif; max-width: 640px; margin: 40px auto; }
+        label { display: block; margin-top: 14px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; }
+        .error   { color: #dc2626; font-size: 13px; }
+        .success { color: #16a34a; padding: 10px; background: #dcfce7; }
+        button { margin-top: 20px; padding: 10px 20px; background: #2563eb; color: white; border: none; }
+    </style>
+</head>
+<body>
+
+<h1>Add property</h1>
+
+<!-- သိမ်းပြီးရင် အစိမ်းရောင် message ပြ -->
+<p class="success" th:if="${successMessage}" th:text="${successMessage}"></p>
+
+<!-- th:object = Controller က ပေးတဲ့ propertyForm နဲ့ ချိတ် -->
+<!-- th:field  = input တစ်ခုချင်းကို PropertyForm ရဲ့ field နဲ့ ချိတ် -->
+<!-- th:errors = အဲ့ field ရဲ့ error message ကို ပြ -->
+<form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post">
+
+    <label>Listing type</label>
+    <input type="radio" th:field="*{listingType}" value="RENT" style="width:auto"> For rent
+    <input type="radio" th:field="*{listingType}" value="SALE" style="width:auto"> For sale
+    <div class="error" th:errors="*{listingType}"></div>
+
+    <label>Title</label>
+    <input type="text" th:field="*{title}" placeholder="ဗဟန်း 2 ခန်းတွဲ တိုက်ခန်း">
+    <div class="error" th:errors="*{title}"></div>
+
+    <label>Property type</label>
+    <select th:field="*{propertyType}">
+        <option value="Apartment">Apartment</option>
+        <option value="House">House</option>
+        <option value="Condo">Condo</option>
+        <option value="Land">Land</option>
+    </select>
+
+    <label>Price (MMK)</label>
+    <input type="number" th:field="*{price}" placeholder="800000">
+    <div class="error" th:errors="*{price}"></div>
+
+    <label>City</label>
+    <input type="text" th:field="*{city}" placeholder="Yangon">
+    <div class="error" th:errors="*{city}"></div>
+
+    <label>Township</label>
+    <input type="text" th:field="*{township}" placeholder="Bahan">
+    <div class="error" th:errors="*{township}"></div>
+
+    <label>Address</label>
+    <input type="text" th:field="*{address}">
+    <div class="error" th:errors="*{address}"></div>
+
+    <label>Bedrooms</label>
+    <input type="number" th:field="*{bedrooms}">
+    <div class="error" th:errors="*{bedrooms}"></div>
+
+    <label>Bathrooms</label>
+    <input type="number" th:field="*{bathrooms}">
+    <div class="error" th:errors="*{bathrooms}"></div>
+
+    <label>Description</label>
+    <textarea th:field="*{description}" rows="4"></textarea>
+
+    <button type="submit">Submit for approval</button>
+</form>
+
+</body>
+</html>
