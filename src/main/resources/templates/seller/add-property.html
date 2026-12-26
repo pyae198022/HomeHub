@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add a property | HomeHub</title>
+  <style>
+    :root {
+      --blue: #2563eb; --blue-soft: #eff6ff; --ink: #0f172a; --text: #334155;
+      --muted: #64748b; --line: #e2e8f0; --field: #cbd5e1; --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; display: flex; min-height: 100vh; background: #f8fafc; color: var(--ink);
+           font-family: Inter, "Segoe UI", Arial, "Myanmar Text", sans-serif; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    h1 { margin: 10px 0 8px; font-size: 28px; letter-spacing: -0.5px; }
+    h2 { margin: 0 0 18px; font-size: 17px; }
+
+    /* Sidebar */
+    .sidebar { position: sticky; top: 0; height: 100vh; width: 248px; flex: none; padding: 22px 14px;
+               display: flex; flex-direction: column; justify-content: space-between;
+               background: #fff; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 24px; font-size: 18px; font-weight: 700; white-space: nowrap; }
+    .brand b { font-weight: inherit; color: var(--blue); }
+    .brand-mark { display: grid; flex: none; place-items: center; width: 33px; height: 33px; border-radius: 8px; background: var(--blue); color: #fff; }
+    .brand-mark svg { width: 19px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; height: 42px; margin-bottom: 2px; padding: 0 12px;
+                border-radius: 8px; color: var(--text); font-weight: 500; }
+    .nav-item::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--field); }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+    .nav-item.active::before { background: var(--blue); }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 14px 12px 0; border-top: 1px solid var(--line); }
+    .avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #dbeafe; color: var(--blue); font-weight: 700; }
+    .profile strong { display: block; font-size: 14px; }
+    .profile small { color: var(--muted); }
+
+    /* Layout */
+    main { flex: 1; min-width: 0; padding: 32px 40px 44px; }
+    .back { color: var(--blue); font-size: 13px; font-weight: 600; }
+    .subtitle { margin: 0 0 26px; color: var(--muted); }
+    .page { display: grid; grid-template-columns: minmax(0, 764px) minmax(0, 320px); gap: 28px; align-items: start; }
+    .card { margin-bottom: 20px; padding: 22px 24px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+    .full { grid-column: span 6; } .half { grid-column: span 3; } .third { grid-column: span 2; }
+
+    /* Sell / Rent */
+    .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .choice { position: relative; padding: 21px 20px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+    .choice input { position: absolute; opacity: 0; }
+    .choice strong { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 16px; font-weight: 600; }
+    .choice strong::before { content: ""; width: 18px; height: 18px; border: 1px solid #94a3b8; border-radius: 50%; }
+    .choice small { color: var(--muted); font-size: 13px; }
+    .choice:has(input:checked) { background: var(--blue-soft); border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+    .choice:has(input:checked) strong::before { background: var(--blue); border-color: var(--blue); }
+    .choice:has(input:focus-visible) { outline: 3px solid #bfdbfe; }
+
+    /* Fields */
+    .field label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%; height: 46px; padding: 0 14px; border: 1px solid var(--field); border-radius: 8px;
+      background: #fff; color: var(--ink); font: inherit; }
+    .field textarea { height: 110px; padding: 14px; resize: vertical; }
+    .field ::placeholder { color: #94a3b8; }
+    .field :is(input, select, textarea):focus { outline: 3px solid #bfdbfe; border-color: var(--blue); }
+    .hint { min-height: 15px; margin-top: 7px; color: var(--blue); font-size: 12px; font-weight: 600; }
+    .error { margin-top: 6px; color: var(--red); font-size: 13px; }
+    .notice { margin-bottom: 20px; padding: 14px 16px; border-radius: 10px; }
+    .notice.ok { background: #dcfce7; color: #166534; }
+    .notice.bad { background: #fee2e2; color: #991b1b; }
+    [hidden] { display: none !important; }
+
+    .actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn { display: inline-flex; align-items: center; height: 52px; padding: 0 29px; border: 1px solid var(--field); border-radius: 8px; background: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    /* What happens next */
+    .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li { position: relative; padding: 2px 0 18px 40px; counter-increment: step; }
+    .steps li:last-child { padding-bottom: 0; }
+    .steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #dbeafe; color: var(--blue); font-size: 12px; font-weight: 700; }
+    .steps strong { display: block; margin-bottom: 4px; font-weight: 600; }
+    .steps span { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+    @media (max-width: 1100px) { .page { grid-template-columns: minmax(0, 764px); } }
+    @media (max-width: 760px) {
+      body { display: block; }
+      .sidebar { position: static; width: auto; height: auto; padding: 14px; }
+      .brand { padding-bottom: 12px; }
+      nav { display: flex; overflow-x: auto; }
+      .profile { display: none; }
+      main { padding: 22px 16px; }
+      .half, .third { grid-column: span 6; }
+      .choices { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div>
+    <a class="brand" th:href="@{/seller/dashboard}">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg></span>
+      <span>Home<b>Hub</b></span>
+    </a>
+    <!-- These URLs come from SellerController -->
+    <nav aria-label="Seller navigation">
+      <a class="nav-item" th:href="@{/seller/dashboard}">Dashboard</a>
+      <a class="nav-item active" th:href="@{/seller/propert/list}">My listings</a>
+      <a class="nav-item" th:href="@{/seller/inquiries}">Inquiries</a>
+      <a class="nav-item" th:href="@{/seller/applications}">Applications</a>
+      <a class="nav-item" th:href="@{/seller/appoinment}">Viewings</a>
+      <a class="nav-item" href="#">Settings</a>
+    </nav>
+  </div>
+  <div class="profile">
+    <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(seller.fullName, 0, 1))}">S</div>
+    <div><strong th:text="${seller.fullName}">Seller name</strong><small>Seller</small></div>
+  </div>
+</aside>
+
+<main>
+  <a class="back" th:href="@{/seller/propert/list}">&larr; My properties</a>
+  <h1>Add a property</h1>
+  <p class="subtitle">Fill in the details. You can edit them later.</p>
+
+  <div class="page">
+    <form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post">
+
+      <div class="notice ok" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="notice bad" th:if="${#fields.hasErrors('*')}">Please fix the fields shown in red.</div>
+
+      <section class="card">
+        <h2>What do you want to do?</h2>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" th:field="*{listingType}" value="SALE">
+            <strong>Sell this property</strong><small>Buyers send purchase inquiries</small>
+          </label>
+          <label class="choice">
+            <input type="radio" th:field="*{listingType}" value="RENT">
+            <strong>Rent it out</strong><small>Tenants submit rental applications</small>
+          </label>
+        </div>
+        <div class="error" th:errors="*{listingType}"></div>
+      </section>
+
+      <section class="card">
+        <h2>Basics</h2>
+        <div class="grid">
+          <div class="field full">
+            <label for="title">Title</label>
+            <input type="text" th:field="*{title}" placeholder="e.g. Modern downtown apartment" maxlength="255" required>
+            <div class="error" th:errors="*{title}"></div>
+          </div>
+          <div class="field half">
+            <label for="propertyType">Property type</label>
+            <select th:field="*{propertyType}">
+              <option value="Apartment">Apartment</option>
+              <option value="House">House</option>
+              <option value="Condo">Condo</option>
+              <option value="Townhouse">Townhouse</option>
+              <option value="Land">Land</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+            <div class="error" th:errors="*{propertyType}"></div>
+          </div>
+          <div class="field half">
+            <label for="price" id="priceLabel">Monthly rent (MMK)</label>
+            <input type="number" th:field="*{price}" min="1" step="any" placeholder="2400000" required>
+            <div class="hint" id="priceHint"></div>
+            <div class="error" th:errors="*{price}"></div>
+          </div>
+          <div class="field third rent-only">
+            <label for="depositMonths">Deposit</label>
+            <select th:field="*{depositMonths}">
+              <option value="1">1 month rent</option>
+              <option value="2">2 months rent</option>
+              <option value="3">3 months rent</option>
+            </select>
+            <div class="error" th:errors="*{depositMonths}"></div>
+          </div>
+          <div class="field third rent-only">
+            <label for="minimumLease">Minimum lease</label>
+            <select th:field="*{minimumLease}">
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+              <option value="18">18 months</option>
+              <option value="24">24 months</option>
+            </select>
+            <div class="error" th:errors="*{minimumLease}"></div>
+          </div>
+          <div class="field third rent-only">
+            <label for="availableFrom">Available from</label>
+            <input type="date" th:field="*{availableFrom}">
+            <div class="error" th:errors="*{availableFrom}"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Location and details</h2>
+        <div class="grid">
+          <div class="field full">
+            <label for="address">Street address</label>
+            <input type="text" th:field="*{address}" placeholder="Street and number" maxlength="255" required>
+            <div class="error" th:errors="*{address}"></div>
+          </div>
+          <div class="field third">
+            <label for="region">State / Region</label>
+            <input type="text" th:field="*{region}" placeholder="Yangon Region" maxlength="100" required>
+            <div class="error" th:errors="*{region}"></div>
+          </div>
+          <div class="field third">
+            <label for="city">City</label>
+            <input type="text" th:field="*{city}" placeholder="Yangon" maxlength="100" required>
+            <div class="error" th:errors="*{city}"></div>
+          </div>
+          <div class="field third">
+            <label for="township">Township</label>
+            <input type="text" th:field="*{township}" placeholder="Kyauktada" maxlength="100" required>
+            <div class="error" th:errors="*{township}"></div>
+          </div>
+          <div class="field third">
+            <label for="bedrooms">Bedrooms</label>
+            <input type="number" th:field="*{bedrooms}" min="0" placeholder="0">
+            <div class="error" th:errors="*{bedrooms}"></div>
+          </div>
+          <div class="field third">
+            <label for="bathrooms">Bathrooms</label>
+            <input type="number" th:field="*{bathrooms}" min="0" placeholder="0">
+            <div class="error" th:errors="*{bathrooms}"></div>
+          </div>
+          <div class="field third">
+            <label for="areaSqft">Area (sq ft)</label>
+            <input type="number" th:field="*{areaSqft}" min="0" step="any" placeholder="0">
+            <div class="error" th:errors="*{areaSqft}"></div>
+          </div>
+          <div class="field full">
+            <label for="description">Description</label>
+            <textarea th:field="*{description}" placeholder="Describe the property"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TODO: add the Photos section here (upload property images) -->
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Submit for approval</button>
+        <a class="btn" th:href="@{/seller/propert/list}">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="card">
+      <h2>What happens next</h2>
+      <ol class="steps">
+        <li><strong>You submit</strong><span>Saved as Pending.</span></li>
+        <li><strong>Admin reviews</strong><span>Approved or rejected, usually within a day.</span></li>
+        <li><strong>It goes live</strong><span>You then manage its availability.</span></li>
+      </ol>
+    </aside>
+  </div>
+</main>
+
+<script>
+  // ---------- RENT / SALE ----------
+  const price = document.getElementById('price');
+
+  function isRent() {
+    return document.querySelector('input[name="listingType"]:checked')?.value === 'RENT';
+  }
+
+  function refresh() {
+    const rent = isRent();
+    document.querySelectorAll('.rent-only').forEach(el => el.hidden = !rent);
+    document.getElementById('priceLabel').textContent = rent ? 'Monthly rent (MMK)' : 'Sale price (MMK)';
+
+    // 1 lakh = 100,000
+    const lakhs = Number(price.value) / 100000;
+    document.getElementById('priceHint').textContent =
+      lakhs > 0 ? '= ' + lakhs.toLocaleString('en-US') + ' lakhs' + (rent ? ' per month' : '') : '';
+  }
+
+  document.querySelectorAll('input[name="listingType"]').forEach(r => r.addEventListener('change', refresh));
+  price.addEventListener('input', refresh);
+  refresh();
+</script>
+</body>
+</html>
