@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8fafc" />
+<title>All properties · HomeHub Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/admin-dashboard.css}" />
+</head>
+<body>
+	<div class="admin-shell">
+		<!-- Sidebar -->
+		<aside class="admin-sidebar">
+			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
+				<span class="admin-brand-icon" aria-hidden="true">
+					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="hhLogoGradAdmProp" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+								<stop offset="0%" stop-color="#3b73f5"/>
+								<stop offset="100%" stop-color="#1d44b8"/>
+							</linearGradient>
+						</defs>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmProp)"/>
+						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+						<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+					</svg>
+				</span>
+				<span class="admin-brand-text">Home<span>Hub</span></span>
+			</a>
+
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a class="admin-nav-item" th:href="@{/admin/dashboard}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Dashboard</span>
+				</a>
+				<a class="admin-nav-item active" th:href="@{/admin/properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Properties</span>
+					<span class="nav-badge" th:if="${pendingBadge > 0}" th:text="${pendingBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/dashboard#reported-properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Reports</span>
+					<span class="nav-badge" th:if="${reportBadge > 0}" th:text="${reportBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/users}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Users</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/settings}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Settings</span>
+				</a>
+			</nav>
+
+			<a class="admin-user-footer" th:href="@{/admin/settings}">
+				<span class="admin-avatar" th:text="${adminInitials}">SA</span>
+				<div class="admin-user-copy">
+					<strong th:text="${adminName}">Site Administrator</strong>
+					<span>Admin</span>
+				</div>
+			</a>
+		</aside>
+
+		<!-- Main content -->
+		<main class="admin-main">
+			<header class="admin-page-header">
+				<h1>All properties</h1>
+				<p>Pending properties are shown first.</p>
+			</header>
+
+			<div class="admin-alert" th:if="${actionMessage}" th:text="${actionMessage}"></div>
+
+			<!-- Filter tabs + Search -->
+			<div class="toolbar-row">
+				<div class="filter-tabs">
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'all'} ? ' active' : ''"
+						th:href="@{/admin/properties(status='all',q=${view.query})}"
+						th:text="'All ' + ${view.allCount}">All 0</a>
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'pending'} ? ' active' : ''"
+						th:href="@{/admin/properties(status='pending',q=${view.query})}"
+						th:text="'Pending ' + ${view.pendingCount}">Pending 0</a>
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'approved'} ? ' active' : ''"
+						th:href="@{/admin/properties(status='approved',q=${view.query})}"
+						th:text="'Approved ' + ${view.approvedCount}">Approved 0</a>
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'rejected'} ? ' active' : ''"
+						th:href="@{/admin/properties(status='rejected',q=${view.query})}"
+						th:text="'Rejected ' + ${view.rejectedCount}">Rejected 0</a>
+				</div>
+
+				<form class="admin-search-form" th:action="@{/admin/properties}" method="get">
+					<input type="hidden" name="status" th:value="${view.activeFilter}" />
+					<input class="admin-search-input" type="search" name="q" th:value="${view.query}"
+						placeholder="Search properties or sellers" aria-label="Search properties or sellers" />
+				</form>
+			</div>
+
+			<!-- Properties table -->
+			<section class="table-card">
+				<div class="table-scroll">
+					<table class="admin-table">
+						<thead>
+							<tr>
+								<th>Property</th>
+								<th>Listed</th>
+								<th>Seller</th>
+								<th>Price</th>
+								<th>Status</th>
+								<th class="col-actions"></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="row : ${view.rows}">
+								<td>
+									<div class="cell-entity">
+										<div class="table-thumb" aria-hidden="true">
+											<!-- Commercial -->
+											<svg th:if="${row.thumbType == 'commercial'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+												<rect width="120" height="84" fill="#c7d8fa"/>
+												<rect x="0" y="68" width="120" height="16" fill="#94a3b8" opacity="0.35"/>
+												<rect x="20" y="24" width="80" height="48" fill="#ffffff"/>
+												<rect x="16" y="20" width="88" height="16" fill="#3b73f5"/>
+												<rect x="30" y="44" width="60" height="28" fill="#dbeafe"/>
+												<rect x="52" y="48" width="16" height="24" fill="#93c5fd"/>
+											</svg>
+											<!-- Cottage / house -->
+											<svg th:if="${row.thumbType == 'cottage'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+												<rect width="120" height="84" fill="#a8cef5"/>
+												<rect x="0" y="70" width="120" height="14" fill="#4f822b"/>
+												<rect x="34" y="40" width="52" height="32" fill="#ffffff"/>
+												<polygon points="24,42 60,16 96,42" fill="#213575"/>
+												<rect x="54" y="54" width="12" height="18" fill="#e59e36"/>
+											</svg>
+											<!-- Land -->
+											<svg th:if="${row.thumbType == 'land'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+												<rect width="120" height="84" fill="#d0edf4"/>
+												<polygon points="0,72 36,28 70,66 98,26 120,62 120,76 0,76" fill="#b7cba6"/>
+												<rect x="0" y="72" width="120" height="12" fill="#4f822b"/>
+											</svg>
+											<!-- Apartment -->
+											<svg th:if="${row.thumbType == 'apartment'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+												<rect width="120" height="84" fill="#d8e7f8"/>
+												<rect x="36" y="16" width="48" height="68" fill="#94a3b8"/>
+												<rect x="44" y="24" width="8" height="8" fill="#e0f2fe"/>
+												<rect x="68" y="24" width="8" height="8" fill="#e0f2fe"/>
+												<rect x="44" y="40" width="8" height="8" fill="#e0f2fe"/>
+												<rect x="68" y="40" width="8" height="8" fill="#e0f2fe"/>
+												<rect x="44" y="56" width="8" height="8" fill="#e0f2fe"/>
+												<rect x="68" y="56" width="8" height="8" fill="#e0f2fe"/>
+											</svg>
+											<!-- Modern / townhouse -->
+											<svg th:if="${row.thumbType == 'modern' || row.thumbType == 'townhouse'}" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+												<rect width="120" height="84" fill="#f6df87"/>
+												<rect x="0" y="70" width="120" height="14" fill="#357268"/>
+												<rect x="36" y="34" width="48" height="16" fill="#f1f5f9"/>
+												<rect x="32" y="31" width="56" height="4" fill="#334155"/>
+												<rect x="18" y="49" width="84" height="22" fill="#ffffff"/>
+												<rect x="14" y="46" width="92" height="4" fill="#334155"/>
+												<rect x="26" y="54" width="28" height="12" fill="#cbe0fb"/>
+												<rect x="66" y="54" width="28" height="12" fill="#cbe0fb"/>
+											</svg>
+										</div>
+										<div class="cell-entity-copy">
+											<strong th:text="${row.title}">Warehouse with Office Suite</strong>
+											<span th:text="${row.subtitle}">Mandalay · Commercial</span>
+										</div>
+									</div>
+								</td>
+								<td>
+									<span class="pill" th:classappend="${row.rent} ? ' pill-rent' : ' pill-sale'"
+										th:text="${row.listingLabel}">For sale</span>
+								</td>
+								<td th:text="${row.sellerName}">David Chen</td>
+								<td>
+									<strong class="price-main" th:text="${row.priceDisplay}">MMK 890,000,000</strong>
+									<small class="price-sub" th:text="${row.lakhsDisplay}">8,900 lakhs</small>
+								</td>
+								<td>
+									<span class="pill" th:classappend="' pill-' + ${row.statusKey}"
+										th:text="${row.statusLabel}">Pending</span>
+								</td>
+								<td>
+									<div class="cell-actions" th:if="${row.pending}">
+										<form th:action="@{/admin/properties/{id}/reject(id=${row.propertyId})}" method="post">
+											<input type="hidden" name="redirectTo" value="properties" />
+											<button class="btn-admin btn-reject" type="submit">Reject</button>
+										</form>
+										<form th:action="@{/admin/properties/{id}/approve(id=${row.propertyId})}" method="post">
+											<input type="hidden" name="redirectTo" value="properties" />
+											<button class="btn-admin btn-approve" type="submit">Approve</button>
+										</form>
+									</div>
+									<div class="cell-actions" th:unless="${row.pending}">
+										<a class="btn-admin btn-outline" th:href="@{/admin/properties/{id}(id=${row.propertyId})}">View</a>
+									</div>
+								</td>
+							</tr>
+							<tr th:if="${view.rows.isEmpty()}">
+								<td colspan="6" class="empty-queue">No properties match your filter or search.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="table-footer" th:text="'Showing ' + ${view.rows.size()} + ' of ' + ${view.allCount}">
+					Showing 0 of 0
+				</div>
+			</section>
+		</main>
+	</div>
+</body>
+</html>

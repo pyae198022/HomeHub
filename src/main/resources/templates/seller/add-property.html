@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add a property | HomeHub</title>
+  <link rel="stylesheet" th:href="@{/css/add-property.css}">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div>
+    <a class="brand" th:href="@{/seller/dashboard}">
+      <span class="brand-mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg></span>
+      <span>Home<b>Hub</b></span>
+    </a>
+    <!-- These URLs come from SellerController -->
+    <nav aria-label="Seller navigation">
+      <a class="nav-item" th:href="@{/seller/dashboard}">Dashboard</a>
+      <a class="nav-item active" th:href="@{/seller/propert/list}">My listings</a>
+      <a class="nav-item" th:href="@{/seller/inquiries}">Inquiries</a>
+      <a class="nav-item" th:href="@{/seller/applications}">Applications</a>
+      <a class="nav-item" th:href="@{/seller/appoinment}">Viewings</a>
+      <a class="nav-item" href="#">Settings</a>
+    </nav>
+  </div>
+  <div class="profile">
+    <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(seller.fullName, 0, 1))}">S</div>
+    <div><strong th:text="${seller.fullName}">Seller name</strong><small>Seller</small></div>
+  </div>
+</aside>
+
+<main>
+  <a class="back" th:href="@{/seller/propert/list}">&larr; My properties</a>
+  <h1>Add a property</h1>
+  <p class="subtitle">Fill in the details. You can edit them later.</p>
+
+  <div class="page">
+    <form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post" enctype="multipart/form-data">
+
+      <div class="notice ok" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="notice bad" th:if="${#fields.hasErrors('*')}">Please fix the fields shown in red and choose your photos again.</div>
+
+      <section class="card">
+        <h2>What do you want to do?</h2>
+        <div class="choices">
+          <label class="choice">
+            <input type="radio" th:field="*{listingType}" value="SALE">
+            <strong>Sell this property</strong><small>Buyers send purchase inquiries</small>
+          </label>
+          <label class="choice">
+            <input type="radio" th:field="*{listingType}" value="RENT">
+            <strong>Rent it out</strong><small>Tenants submit rental applications</small>
+          </label>
+        </div>
+        <div class="error" th:errors="*{listingType}"></div>
+      </section>
+
+      <section class="card">
+        <h2>Basics</h2>
+        <div class="grid">
+          <div class="field full">
+            <label for="title">Title</label>
+            <input type="text" th:field="*{title}" placeholder="e.g. Modern downtown apartment" maxlength="255" required>
+            <div class="error" th:errors="*{title}"></div>
+          </div>
+          <div class="field half">
+            <label for="propertyType">Property type</label>
+            <select th:field="*{propertyType}">
+              <option value="Apartment">Apartment</option>
+              <option value="House">House</option>
+              <option value="Condo">Condo</option>
+              <option value="Townhouse">Townhouse</option>
+              <option value="Land">Land</option>
+              <option value="Commercial">Commercial</option>
+            </select>
+            <div class="error" th:errors="*{propertyType}"></div>
+          </div>
+          <div class="field half">
+            <label for="price" id="priceLabel">Monthly rent (MMK)</label>
+            <input type="number" th:field="*{price}" min="1" step="any" placeholder="2400000" required>
+            <div class="hint" id="priceHint"></div>
+            <div class="error" th:errors="*{price}"></div>
+          </div>
+          <div class="field third rent-only">
+            <label for="depositMonths">Deposit</label>
+            <select th:field="*{depositMonths}">
+              <option value="1">1 month rent</option>
+              <option value="2">2 months rent</option>
+              <option value="3">3 months rent</option>
+            </select>
+            <div class="error" th:errors="*{depositMonths}"></div>
+          </div>
+          <div class="field third rent-only">
+            <label for="minimumLease">Minimum lease</label>
+            <select th:field="*{minimumLease}">
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+              <option value="18">18 months</option>
+              <option value="24">24 months</option>
+            </select>
+            <div class="error" th:errors="*{minimumLease}"></div>
+          </div>
+          <div class="field third rent-only">
+            <label for="availableFrom">Available from</label>
+            <input type="date" th:field="*{availableFrom}">
+            <div class="error" th:errors="*{availableFrom}"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Location and details</h2>
+        <div class="grid">
+          <div class="field full">
+            <label for="address">Street address</label>
+            <input type="text" th:field="*{address}" placeholder="Street and number" maxlength="255" required>
+            <div class="error" th:errors="*{address}"></div>
+          </div>
+          <div class="field third">
+            <label for="region">State / Region</label>
+            <input type="text" th:field="*{region}" placeholder="Yangon Region" maxlength="100" required>
+            <div class="error" th:errors="*{region}"></div>
+          </div>
+          <div class="field third">
+            <label for="city">City</label>
+            <input type="text" th:field="*{city}" placeholder="Yangon" maxlength="100" required>
+            <div class="error" th:errors="*{city}"></div>
+          </div>
+          <div class="field third">
+            <label for="township">Township</label>
+            <input type="text" th:field="*{township}" placeholder="Kyauktada" maxlength="100" required>
+            <div class="error" th:errors="*{township}"></div>
+          </div>
+          <div class="field third">
+            <label for="bedrooms">Bedrooms</label>
+            <input type="number" th:field="*{bedrooms}" min="0" placeholder="0">
+            <div class="error" th:errors="*{bedrooms}"></div>
+          </div>
+          <div class="field third">
+            <label for="bathrooms">Bathrooms</label>
+            <input type="number" th:field="*{bathrooms}" min="0" placeholder="0">
+            <div class="error" th:errors="*{bathrooms}"></div>
+          </div>
+          <div class="field third">
+            <label for="areaSqft">Area (sq ft)</label>
+            <input type="number" th:field="*{areaSqft}" min="0" step="any" placeholder="0">
+            <div class="error" th:errors="*{areaSqft}"></div>
+          </div>
+          <div class="field full">
+            <label for="description">Description</label>
+            <textarea th:field="*{description}" placeholder="Describe the property"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="photos-head"><h2>Photos</h2><span id="photoCount">0 of 10 selected</span></div>
+        <div class="photos" id="photoList">
+          <label class="add-photo" id="addPhoto">+ Add photos<small>JPG or PNG, max 5 MB</small>
+            <input type="file" id="photos" name="photos" accept="image/jpeg,image/png" multiple>
+          </label>
+        </div>
+        <div class="error" id="photoError"></div>
+        <div class="error" th:errors="*{photos}"></div>
+        <div class="error" th:errors="*{photoTypeValid}"></div>
+      </section>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Submit for approval</button>
+        <a class="btn" th:href="@{/seller/propert/list}">Cancel</a>
+      </div>
+    </form>
+
+    <aside class="card">
+      <h2>What happens next</h2>
+      <ol class="steps">
+        <li><strong>You submit</strong><span>Saved as Pending.</span></li>
+        <li><strong>Admin reviews</strong><span>Approved or rejected, usually within a day.</span></li>
+        <li><strong>It goes live</strong><span>You then manage its availability.</span></li>
+      </ol>
+    </aside>
+  </div>
+</main>
+
+<script th:src="@{/js/add-property.js}"></script>
+</body>
+</html>

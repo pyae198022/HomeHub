@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8fafc" />
+<title>Admin settings · HomeHub Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/admin-dashboard.css}" />
+</head>
+<body>
+	<div class="admin-shell">
+		<!-- Sidebar -->
+		<aside class="admin-sidebar">
+			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
+				<span class="admin-brand-icon" aria-hidden="true">
+					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="hhLogoGradAdmin" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+								<stop offset="0%" stop-color="#3b73f5"/>
+								<stop offset="100%" stop-color="#1d44b8"/>
+							</linearGradient>
+						</defs>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmin)"/>
+						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+						<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+					</svg>
+				</span>
+				<span class="admin-brand-text">Home<span>Hub</span></span>
+			</a>
+
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a class="admin-nav-item" th:href="@{/admin/dashboard}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Dashboard</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Properties</span>
+					<span class="nav-badge" th:if="${pendingBadge != null and pendingBadge > 0}" th:text="${pendingBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/dashboard#reported-properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Reports</span>
+					<span class="nav-badge" th:if="${reportBadge != null and reportBadge > 0}" th:text="${reportBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/users}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Users</span>
+				</a>
+				<a class="admin-nav-item active" th:href="@{/admin/settings}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Settings</span>
+				</a>
+			</nav>
+
+			<a class="admin-user-footer" th:href="@{/admin/settings}">
+				<span class="admin-avatar" th:text="${adminInitials}">SA</span>
+				<div class="admin-user-copy">
+					<strong th:text="${adminName}">Site Administrator</strong>
+					<span>Admin</span>
+				</div>
+			</a>
+		</aside>
+
+		<!-- Main content -->
+		<main class="admin-main">
+			<div class="settings-wrap">
+				<header class="admin-page-header">
+					<h1>Settings</h1>
+					<p>Manage your administrator account details, security, and session.</p>
+				</header>
+
+				<div class="admin-alert" th:if="${adminProfileSuccess}" th:text="${adminProfileSuccess}"></div>
+				<div class="admin-alert" th:if="${adminPasswordSuccess}" th:text="${adminPasswordSuccess}"></div>
+
+				<!-- Admin identity & Sign out card -->
+				<section class="settings-identity-card">
+					<div class="settings-identity-left">
+						<span class="settings-avatar-lg" th:text="${adminInitials}">SA</span>
+						<div class="settings-identity-copy">
+							<strong th:text="${adminName}">Site Administrator</strong>
+							<div class="settings-identity-meta">
+								<span class="pill pill-admin">Admin</span>
+								<span class="settings-email" th:text="${adminEmail}">admin@homehub.com</span>
+							</div>
+						</div>
+					</div>
+					<form th:action="@{/logout}" method="post">
+						<button class="settings-signout-btn" type="submit">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+								<polyline points="16 17 21 12 16 7"/>
+								<line x1="21" y1="12" x2="9" y2="12"/>
+							</svg>
+							Sign out
+						</button>
+					</form>
+				</section>
+
+				<!-- Personal details card -->
+				<section class="settings-card">
+					<div class="settings-card-header">
+						<h2>Admin details</h2>
+						<p>Update your display name, contact phone, and sign-in email address.</p>
+					</div>
+					<form th:action="@{/admin/settings/update}" th:object="${updateProfileRequest}" method="post" class="settings-grid">
+						<div class="settings-field">
+							<label for="fullName">Full name</label>
+							<input id="fullName" type="text" th:field="*{fullName}" autocomplete="name" placeholder="Your name" />
+							<small class="field-error" th:errors="*{fullName}"></small>
+						</div>
+						<div class="settings-field">
+							<label for="phone">Phone</label>
+							<input id="phone" type="tel" th:field="*{phone}" autocomplete="tel" placeholder="09 xxx xxx xxx" />
+							<small class="field-error" th:errors="*{phone}"></small>
+						</div>
+						<div class="settings-field settings-field-full">
+							<label for="email">Email address</label>
+							<input id="email" type="email" th:field="*{email}" autocomplete="email" placeholder="admin@homehub.com" />
+							<small class="field-error" th:errors="*{email}"></small>
+						</div>
+						<div class="settings-actions">
+							<button class="btn-admin btn-approve" type="submit">Save changes</button>
+						</div>
+					</form>
+				</section>
+
+				<!-- Change password card -->
+				<section class="settings-card">
+					<div class="settings-card-header">
+						<h2>Change password</h2>
+						<p>Choose a strong password with at least 8 characters to keep your account secure.</p>
+					</div>
+					<form th:action="@{/admin/settings/password}" th:object="${changePasswordRequest}" method="post" class="settings-grid">
+						<div class="settings-field">
+							<label for="currentPassword">Current password</label>
+							<input id="currentPassword" type="password" th:field="*{currentPassword}" autocomplete="current-password" placeholder="Enter current password" />
+							<small class="field-error" th:errors="*{currentPassword}"></small>
+						</div>
+						<div class="settings-field">
+							<label for="newPassword">New password</label>
+							<input id="newPassword" type="password" th:field="*{newPassword}" autocomplete="new-password" placeholder="At least 8 characters" />
+							<small class="field-error" th:errors="*{newPassword}"></small>
+						</div>
+						<div class="settings-actions">
+							<button class="btn-admin btn-outline" type="submit">Update password</button>
+						</div>
+					</form>
+				</section>
+			</div>
+		</main>
+	</div>
+</body>
+</html>

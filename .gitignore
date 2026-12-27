@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# macOS system files
+.DS_Store
+**/.DS_Store
+
+# Local credentials — never commit
+**/application-local.properties
