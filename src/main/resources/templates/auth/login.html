@@ -37,6 +37,7 @@
 			<div class="auth-content">
 				<h1>Welcome back</h1>
 				<p class="auth-subtitle">Sign in to continue.</p>
+				<div class="form-alert" th:if="${loginError}" th:text="${loginError}"></div>
 				<div class="form-alert" th:if="${param.error}">Email or
 					password didn’t match. Please try again.</div>
 				<div class="form-alert success-alert" th:if="${param.logout}">You’re

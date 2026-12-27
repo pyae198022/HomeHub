@@ -2,21 +2,22 @@ package com.ojt.repo;
 
 import com.ojt.enums.PropertyApprovalStatus;
 import com.ojt.model.Property;
+import com.ojt.model.User;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
-import com.ojt.model.User;
 
 public interface PropertyRepository extends JpaRepository<Property, Long> {
 
+    // ---- Admin ----
     long countByApprovalStatus(PropertyApprovalStatus approvalStatus);
 
     List<Property> findByApprovalStatusOrderByCreatedAtAsc(PropertyApprovalStatus approvalStatus);
 
-    List<Property> findAllByOrderByCreatedAtDesc();
-
     List<Property> findByApprovalStatusOrderByCreatedAtDesc(PropertyApprovalStatus approvalStatus);
 
-        // ---- Seller: My listings ----
+    List<Property> findAllByOrderByCreatedAtDesc();
+
+    // ---- Seller: My listings ----
 
     // All properties of one seller, newest first
     List<Property> findBySellerOrderByCreatedAtDesc(User seller);

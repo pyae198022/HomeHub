@@ -1,28 +1,53 @@
 package com.ojt.controller;
 
+import java.util.List;
+import java.util.TreeSet;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import com.ojt.dto.BuyerPropertyCard;
 import com.ojt.model.User;
 import com.ojt.security.CustomUserDetails;
+import com.ojt.services.PropertyBrowseService;
+
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/")
+@RequiredArgsConstructor
 public class HomeController {
+
+    private final PropertyBrowseService propertyBrowseService;
 
     @GetMapping
     public String home(Authentication authentication, Model model) {
         populateAccountModel(authentication, model);
+        populatePropertiesModel(model);
         return "buyer/dashboard";
     }
 
     @GetMapping({"buyer", "buyer/dashboard"})
     public String buyerDashboard(Authentication authentication, Model model) {
         populateAccountModel(authentication, model);
+        populatePropertiesModel(model);
         return "buyer/dashboard";
+    }
+
+    private void populatePropertiesModel(Model model) {
+        List<BuyerPropertyCard> properties = propertyBrowseService.getApprovedProperties();
+        TreeSet<String> regions = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        TreeSet<String> townships = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (BuyerPropertyCard card : properties) {
+            if (!card.region().isBlank()) regions.add(card.region());
+            if (!card.township().isBlank()) townships.add(card.township());
+        }
+        model.addAttribute("properties", properties);
+        model.addAttribute("regions", regions);
+        model.addAttribute("townships", townships);
     }
 
     private void populateAccountModel(Authentication authentication, Model model) {

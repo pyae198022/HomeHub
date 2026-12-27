@@ -19,7 +19,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     long countByStatus(UserStatus status);
 
-    List<User> findAllByOrderByCreatedAtDesc();
-
-    List<User> findByRoleOrderByCreatedAtDesc(UserRole role);
+    List<User> findAllByOrderByCreatedAtAsc();
 }

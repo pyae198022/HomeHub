@@ -6,12 +6,15 @@ import com.ojt.enums.UserStatus;
 import com.ojt.exception.EmailAlreadyExistsException;
 import com.ojt.exception.InvalidRegistrationException;
 import com.ojt.model.User;
+import com.ojt.model.UserStatusHistory;
 import com.ojt.repo.UserRepository;
+import com.ojt.repo.UserStatusHistoryRepository;
 import com.ojt.services.AuthService;
 
 import lombok.RequiredArgsConstructor;
 
 import java.util.Locale;
+import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,7 @@ public class AuthServiceImpl implements AuthService {
     private static final String EMAIL_TAKEN = "An account with this email already exists";
 
     private final UserRepository userRepository;
+    private final UserStatusHistoryRepository userStatusHistoryRepository;
     private final PasswordEncoder passwordEncoder;
 
 
@@ -59,8 +63,13 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidRegistrationException(EMAIL_REQUIRED);
         }
 
-        // The database unique constraint remains the final duplicate guard.
-        if (userRepository.existsByEmail(email)) {
+        // Check existing account status so suspended/deactivated users see the exact reason.
+        Optional<User> existingUser = userRepository.findByEmail(email);
+        if (existingUser.isPresent()) {
+            User existing = existingUser.get();
+            if (existing.getStatus() == UserStatus.SUSPENDED || existing.getStatus() == UserStatus.DEACTIVATED) {
+                throw new EmailAlreadyExistsException(formatRestrictionMessage(existing, userStatusHistoryRepository));
+            }
             throw new EmailAlreadyExistsException(EMAIL_TAKEN);
         }
 
@@ -79,5 +88,23 @@ public class AuthServiceImpl implements AuthService {
             // Translate a concurrent insert that won the unique-key race.
             throw new EmailAlreadyExistsException(EMAIL_TAKEN);
         }
+    }
+
+    public static String formatRestrictionMessage(User user, UserStatusHistoryRepository historyRepository) {
+        String actionWord = user.getStatus() == UserStatus.DEACTIVATED ? "deactivated" : "suspended";
+        String base = "Your account has been " + actionWord
+                + " by an administrator and cannot be used to sign in or register.";
+        if (historyRepository != null) {
+            String reason = historyRepository.findByUserOrderByCreatedAtDesc(user).stream()
+                    .filter(h -> h.getNewStatus() == user.getStatus())
+                    .map(UserStatusHistory::getReason)
+                    .filter(r -> r != null && !r.isBlank())
+                    .findFirst()
+                    .orElse(null);
+            if (reason != null) {
+                return base + " Reason: " + reason.trim();
+            }
+        }
+        return base + " Please contact support for assistance.";
     }
 }

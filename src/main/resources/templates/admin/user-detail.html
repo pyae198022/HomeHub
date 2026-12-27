@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8fafc" />
+<title th:text="${detail.fullName} + ' · HomeHub Admin'">User detail · HomeHub Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/admin-dashboard.css}" />
+</head>
+<body>
+	<div class="admin-shell">
+		<!-- Sidebar -->
+		<aside class="admin-sidebar">
+			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
+				<span class="admin-brand-icon" aria-hidden="true">
+					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="hhLogoGradAdmDetail" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+								<stop offset="0%" stop-color="#3b73f5"/>
+								<stop offset="100%" stop-color="#1d44b8"/>
+							</linearGradient>
+						</defs>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmDetail)"/>
+						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+						<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+					</svg>
+				</span>
+				<span class="admin-brand-text">Home<span>Hub</span></span>
+			</a>
+
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a class="admin-nav-item" th:href="@{/admin/dashboard}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Dashboard</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Properties</span>
+					<span class="nav-badge" th:if="${pendingBadge > 0}" th:text="${pendingBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/dashboard#reported-properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Reports</span>
+					<span class="nav-badge" th:if="${reportBadge > 0}" th:text="${reportBadge}">0</span>
+				</a>
+				<a class="admin-nav-item active" th:href="@{/admin/users}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Users</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/settings}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Settings</span>
+				</a>
+			</nav>
+
+			<a class="admin-user-footer" th:href="@{/admin/settings}">
+				<span class="admin-avatar" th:text="${adminInitials}">SA</span>
+				<div class="admin-user-copy">
+					<strong th:text="${adminName}">Site Administrator</strong>
+					<span>Admin</span>
+				</div>
+			</a>
+		</aside>
+
+		<!-- Main content -->
+		<main class="admin-main">
+			<a class="back-link-admin" th:href="@{/admin/users}">← Back to users</a>
+
+			<div class="admin-alert" th:if="${actionMessage}" th:text="${actionMessage}"></div>
+
+			<!-- User hero header -->
+			<section class="panel-card detail-hero">
+				<div class="detail-hero-left">
+					<span class="detail-avatar-lg" th:text="${detail.initials}">EJ</span>
+					<div>
+						<h1 th:text="${detail.fullName}">Emma Johnson</h1>
+						<div class="detail-hero-meta">
+							<span class="pill" th:classappend="' pill-' + ${#strings.toLowerCase(detail.role)}"
+								th:text="${detail.role == 'BUYER' ? 'Buyer / Tenant' : (detail.role == 'SELLER' ? 'Seller' : 'Admin')}">Buyer / Tenant</span>
+							<span class="pill" th:classappend="' pill-' + ${#strings.toLowerCase(detail.status)}"
+								th:text="${#strings.capitalize(#strings.toLowerCase(detail.status))}">Active</span>
+							<span class="stat-sub-inline" th:text="${detail.joinedLabel}">Member since January 2026</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="detail-hero-actions" th:if="${!isSelf}">
+					<form th:if="${detail.status == 'ACTIVE'}"
+						th:action="@{/admin/users/{id}/suspend(id=${detail.userId},from='user-detail')}" method="post">
+						<button class="btn-admin btn-outline" type="submit">Suspend</button>
+					</form>
+					<form th:if="${detail.status == 'ACTIVE' or detail.status == 'SUSPENDED'}"
+						th:action="@{/admin/users/{id}/deactivate(id=${detail.userId},from='user-detail')}" method="post">
+						<button class="btn-admin btn-reject" type="submit">Deactivate</button>
+					</form>
+					<form th:if="${detail.status == 'SUSPENDED' or detail.status == 'DEACTIVATED'}"
+						th:action="@{/admin/users/{id}/reactivate(id=${detail.userId},from='user-detail')}" method="post">
+						<button class="btn-admin btn-approve" type="submit">Reactivate</button>
+					</form>
+				</div>
+			</section>
+
+			<!-- Account information -->
+			<section class="panel-card">
+				<div class="panel-header">
+					<div class="panel-title-wrap">
+						<h2>Account information</h2>
+					</div>
+				</div>
+				<div class="detail-kv-grid">
+					<div class="detail-kv">
+						<span>Full name</span>
+						<strong th:text="${detail.fullName}">Emma Johnson</strong>
+					</div>
+					<div class="detail-kv">
+						<span>Email</span>
+						<strong><a class="panel-link" th:href="'mailto:' + ${detail.email}" th:text="${detail.email}">emma@example.com</a></strong>
+					</div>
+					<div class="detail-kv">
+						<span>Phone</span>
+						<strong th:text="${detail.phone}">09 xxx xxx xxx</strong>
+					</div>
+					<div class="detail-kv">
+						<span>Last updated</span>
+						<strong th:text="${detail.updatedLabel}">Dec 20, 2026</strong>
+					</div>
+				</div>
+			</section>
+
+			<!-- Listed properties (for sellers) -->
+			<section class="panel-card" th:if="${detail.propertyCount > 0}">
+				<div class="panel-header">
+					<div class="panel-title-wrap">
+						<h2>Listed properties</h2>
+						<span class="count-pill count-pill-amber" th:text="${detail.propertyCount}">0</span>
+					</div>
+					<a class="panel-link" th:href="@{/admin/properties}">All properties</a>
+				</div>
+				<div class="queue-list">
+					<div class="queue-row" th:each="prop : ${detail.properties}">
+						<div class="queue-info">
+							<strong th:text="${prop.title}">Warehouse with Office Suite</strong>
+							<p th:text="${prop.metaLine}">Yangon · Commercial · For sale · MMK 890,000,000</p>
+							<small th:text="${prop.submittedLine}">Submitted 4 days ago</small>
+						</div>
+						<div class="queue-actions">
+							<span class="pill" th:classappend="' pill-' + ${#strings.toLowerCase(prop.approvalStatus)}"
+								th:text="${#strings.capitalize(#strings.toLowerCase(prop.approvalStatus))}">Pending</span>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- Status history -->
+			<section class="panel-card">
+				<div class="panel-header">
+					<div class="panel-title-wrap">
+						<h2>Status history</h2>
+					</div>
+				</div>
+				<div class="table-scroll" th:if="${!detail.statusHistory.isEmpty()}">
+					<table class="admin-table history-table">
+						<thead>
+							<tr>
+								<th>Previous</th>
+								<th>New</th>
+								<th>Reason</th>
+								<th>Admin</th>
+								<th>Date</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="h : ${detail.statusHistory}">
+								<td>
+									<span class="pill" th:classappend="' pill-' + ${#strings.toLowerCase(h.previousStatus)}"
+										th:text="${#strings.capitalize(#strings.toLowerCase(h.previousStatus))}">Active</span>
+								</td>
+								<td>
+									<span class="pill" th:classappend="' pill-' + ${#strings.toLowerCase(h.newStatus)}"
+										th:text="${#strings.capitalize(#strings.toLowerCase(h.newStatus))}">Suspended</span>
+								</td>
+								<td th:text="${h.reason}">Reason</td>
+								<td th:text="${h.adminName}">Admin</td>
+								<td th:text="${h.createdLabel}">Dec 20, 2026</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<p class="empty-queue" th:if="${detail.statusHistory.isEmpty()}">No status changes recorded yet.</p>
+			</section>
+		</main>
+	</div>
+</body>
+</html>

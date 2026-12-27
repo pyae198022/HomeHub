@@ -14,17 +14,18 @@
 </head>
 <body>
 	<div class="admin-shell">
+		<!-- Sidebar -->
 		<aside class="admin-sidebar">
 			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
 				<span class="admin-brand-icon" aria-hidden="true">
 					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
 						<defs>
-							<linearGradient id="hhLogoGradAdmin" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+							<linearGradient id="hhLogoGradAdmUsr" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
 								<stop offset="0%" stop-color="#3b73f5"/>
 								<stop offset="100%" stop-color="#1d44b8"/>
 							</linearGradient>
 						</defs>
-						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmin)"/>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmUsr)"/>
 						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
 						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
@@ -42,10 +43,12 @@
 				<a class="admin-nav-item" th:href="@{/admin/properties}">
 					<span class="nav-dot" aria-hidden="true"></span>
 					<span>Properties</span>
+					<span class="nav-badge" th:if="${pendingBadge > 0}" th:text="${pendingBadge}">0</span>
 				</a>
 				<a class="admin-nav-item" th:href="@{/admin/dashboard#reported-properties}">
 					<span class="nav-dot" aria-hidden="true"></span>
 					<span>Reports</span>
+					<span class="nav-badge" th:if="${reportBadge > 0}" th:text="${reportBadge}">0</span>
 				</a>
 				<a class="admin-nav-item active" th:href="@{/admin/users}">
 					<span class="nav-dot" aria-hidden="true"></span>
@@ -66,54 +69,219 @@
 			</a>
 		</aside>
 
+		<!-- Main content -->
 		<main class="admin-main">
 			<header class="admin-page-header">
 				<h1>Users</h1>
-				<p>
-					<span th:text="${summary.totalUsers}">0</span> accounts ·
-					<span th:text="${summary.sellerCount}">0</span> sellers ·
-					<span th:text="${summary.buyerCount}">0</span> buyers/tenants ·
-					<span th:text="${summary.adminCount}">0</span> admin
-				</p>
+				<p>Manage sellers and buyers.</p>
 			</header>
 
-			<div class="admin-alert" th:if="${adminProfileSuccess}" th:text="${adminProfileSuccess}"></div>
+			<div class="admin-alert" th:if="${actionMessage}" th:text="${actionMessage}"></div>
 
-			<section class="panel-card">
-				<div class="panel-header">
-					<div class="panel-title-wrap">
-						<h2>All accounts</h2>
-					</div>
-					<nav class="admin-filter-tabs" aria-label="Filter by role">
-						<a th:href="@{/admin/users}" th:classappend="${selectedRole == 'ALL'} ? ' active' : ''">All</a>
-						<a th:href="@{/admin/users(role='BUYER')}" th:classappend="${selectedRole == 'BUYER'} ? ' active' : ''">Buyer</a>
-						<a th:href="@{/admin/users(role='SELLER')}" th:classappend="${selectedRole == 'SELLER'} ? ' active' : ''">Seller</a>
-						<a th:href="@{/admin/users(role='ADMIN')}" th:classappend="${selectedRole == 'ADMIN'} ? ' active' : ''">Admin</a>
-					</nav>
+			<!-- Filter tabs + Search -->
+			<div class="toolbar-row">
+				<div class="filter-tabs">
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'all'} ? ' active' : ''"
+						th:href="@{/admin/users(filter='all',q=${view.query})}"
+						th:text="'All ' + ${view.allCount}">All 0</a>
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'sellers'} ? ' active' : ''"
+						th:href="@{/admin/users(filter='sellers',q=${view.query})}"
+						th:text="'Sellers ' + ${view.sellerCount}">Sellers 0</a>
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'buyers'} ? ' active' : ''"
+						th:href="@{/admin/users(filter='buyers',q=${view.query})}"
+						th:text="'Buyers / Tenants ' + ${view.buyerCount}">Buyers / Tenants 0</a>
+					<a class="filter-tab" th:classappend="${view.activeFilter == 'suspended'} ? ' active' : ''"
+						th:href="@{/admin/users(filter='suspended',q=${view.query})}"
+						th:text="'Suspended ' + ${view.suspendedCount}">Suspended 0</a>
 				</div>
 
-				<div class="queue-list" th:if="${!users.isEmpty()}">
-					<div class="queue-row" th:each="user : ${users}">
-						<span class="admin-avatar" th:text="${user.initials}">SA</span>
-						<div class="queue-info">
-							<strong th:text="${user.fullName}">Emma Johnson</strong>
-							<p th:text="${user.email}">emma@example.com</p>
-							<small th:text="${user.phone} + ' · joined ' + ${user.joinedLabel}">09 xxx xxx · joined 2026-01-01</small>
-						</div>
-						<div class="queue-actions">
-							<span class="count-pill" th:text="${user.role}">BUYER</span>
-							<span class="count-pill"
-								th:classappend="${user.status == 'ACTIVE'} ? ' count-pill-amber' : ' count-pill-rose'"
-								th:text="${user.status}">ACTIVE</span>
-						</div>
-					</div>
-				</div>
+				<form class="admin-search-form" th:action="@{/admin/users}" method="get">
+					<input type="hidden" name="filter" th:value="${view.activeFilter}" />
+					<input class="admin-search-input" type="search" name="q" th:value="${view.query}"
+						placeholder="Search by name or email" aria-label="Search by name or email" />
+				</form>
+			</div>
 
-				<p class="empty-queue" th:if="${users.isEmpty()}">
-					No users found for this role.
-				</p>
+			<!-- Users table -->
+			<section class="table-card">
+				<div class="table-scroll">
+					<table class="admin-table">
+						<thead>
+							<tr>
+								<th>User</th>
+								<th>Role</th>
+								<th>Status</th>
+								<th>Activity</th>
+								<th class="col-actions"></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="row : ${view.rows}">
+								<td>
+									<div class="cell-entity">
+										<span class="row-avatar" th:text="${row.initials}">SA</span>
+										<div class="cell-entity-copy">
+											<strong>
+												<span th:text="${row.fullName}">Site Administrator</span>
+												<span class="pill pill-you" th:if="${row.self}">You</span>
+											</strong>
+											<span th:text="${row.email}">admin@estate.test</span>
+										</div>
+									</div>
+								</td>
+								<td>
+									<span class="pill" th:classappend="' pill-' + ${row.roleKey}"
+										th:text="${row.roleLabel}">Admin</span>
+								</td>
+								<td>
+									<span class="pill" th:classappend="' pill-' + ${row.statusKey}"
+										th:text="${row.statusLabel}">Active</span>
+								</td>
+								<td th:text="${row.activityText}">—</td>
+								<td>
+									<div class="cell-actions" th:if="${row.self}">
+										<span class="self-note">Your own account</span>
+									</div>
+									<div class="cell-actions" th:if="${!row.self && row.active}">
+										<a class="btn-admin btn-outline" th:href="@{/admin/users/{id}(id=${row.userId})}">View</a>
+										<button class="btn-admin btn-outline js-restrict-trigger" type="button"
+											data-action="SUSPENDED"
+											th:data-user-id="${row.userId}"
+											th:data-user-name="${row.fullName}"
+											th:data-user-role="${row.roleLabel}"
+											th:data-user-activity="${row.activityText}">Suspend</button>
+										<button class="btn-admin btn-reject js-restrict-trigger" type="button"
+											data-action="DEACTIVATED"
+											th:data-user-id="${row.userId}"
+											th:data-user-name="${row.fullName}"
+											th:data-user-role="${row.roleLabel}"
+											th:data-user-activity="${row.activityText}">Deactivate</button>
+									</div>
+									<div class="cell-actions" th:if="${!row.self && row.suspended}">
+										<form th:action="@{/admin/users/{id}/reactivate(id=${row.userId})}" method="post">
+											<button class="btn-admin btn-approve" type="submit">Reactivate</button>
+										</form>
+										<button class="btn-admin btn-reject js-restrict-trigger" type="button"
+											data-action="DEACTIVATED"
+											th:data-user-id="${row.userId}"
+											th:data-user-name="${row.fullName}"
+											th:data-user-role="${row.roleLabel}"
+											th:data-user-activity="${row.activityText}">Deactivate</button>
+									</div>
+									<div class="cell-actions" th:if="${!row.self && row.deactivated}">
+										<form th:action="@{/admin/users/{id}/reactivate(id=${row.userId})}" method="post">
+											<button class="btn-admin btn-approve" type="submit">Reactivate</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+							<tr th:if="${view.rows.isEmpty()}">
+								<td colspan="5" class="empty-queue">No users match your filter or search.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="table-footer" th:text="'Showing ' + ${view.rows.size()} + ' of ' + ${view.allCount}">
+					Showing 0 of 0
+				</div>
 			</section>
 		</main>
 	</div>
+
+	<!-- Restrict User Modal -->
+	<div class="modal-backdrop" id="restrict-modal" hidden>
+		<div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="restrict-modal-title">
+			<h2 id="restrict-modal-title">Restrict user?</h2>
+			<p class="modal-subtitle" id="restrict-modal-subtitle">Seller · 0 properties</p>
+
+			<form id="restrict-form" method="post" action="">
+				<input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+				<div class="restrict-options">
+					<label class="restrict-option">
+						<input type="radio" name="action" value="SUSPENDED" checked />
+						<span class="restrict-option-copy">
+							<strong>Suspend</strong>
+							<span>Temporary. They cannot sign in and their properties are hidden until you reactivate them.</span>
+						</span>
+					</label>
+					<label class="restrict-option">
+						<input type="radio" name="action" value="DEACTIVATED" />
+						<span class="restrict-option-copy">
+							<strong>Deactivate</strong>
+							<span>Closes the account. Their properties are removed from search. Only an admin can restore it.</span>
+						</span>
+					</label>
+				</div>
+
+				<div class="modal-field">
+					<label for="restrict-reason">Reason (shown to the user)</label>
+					<textarea id="restrict-reason" name="reason" maxlength="1000"
+						placeholder="Two listings were reported for misleading prices."></textarea>
+				</div>
+
+				<div class="modal-actions">
+					<button class="btn-admin btn-outline" type="button" id="restrict-cancel">Cancel</button>
+					<button class="btn-admin btn-danger-solid" type="submit" id="restrict-submit">Suspend user</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<script>
+		(() => {
+			const modal = document.getElementById("restrict-modal");
+			const form = document.getElementById("restrict-form");
+			const title = document.getElementById("restrict-modal-title");
+			const subtitle = document.getElementById("restrict-modal-subtitle");
+			const reasonInput = document.getElementById("restrict-reason");
+			const cancelBtn = document.getElementById("restrict-cancel");
+			const submitBtn = document.getElementById("restrict-submit");
+			const radios = form.querySelectorAll('input[name="action"]');
+
+			const syncSubmitLabel = () => {
+				const selected = form.querySelector('input[name="action"]:checked');
+				submitBtn.textContent = (selected && selected.value === "DEACTIVATED")
+					? "Deactivate user"
+					: "Suspend user";
+			};
+
+			const openModal = (btn) => {
+				const userId = btn.dataset.userId;
+				const userName = btn.dataset.userName || "user";
+				const role = btn.dataset.userRole || "";
+				const activity = btn.dataset.userActivity || "";
+				const action = btn.dataset.action || "SUSPENDED";
+
+				form.action = `/admin/users/${userId}/restrict`;
+				title.textContent = `Restrict ${userName}?`;
+				subtitle.textContent = (activity && activity !== "—") ? `${role} · ${activity}` : role;
+				reasonInput.value = "";
+
+				radios.forEach((radio) => {
+					radio.checked = radio.value === action;
+				});
+				syncSubmitLabel();
+				modal.hidden = false;
+				reasonInput.focus();
+			};
+
+			const closeModal = () => {
+				modal.hidden = true;
+			};
+
+			document.querySelectorAll(".js-restrict-trigger").forEach((btn) => {
+				btn.addEventListener("click", () => openModal(btn));
+			});
+			radios.forEach((radio) => radio.addEventListener("change", syncSubmitLabel));
+			cancelBtn.addEventListener("click", closeModal);
+			modal.addEventListener("click", (event) => {
+				if (event.target === modal) closeModal();
+			});
+			document.addEventListener("keydown", (event) => {
+				if (event.key === "Escape" && !modal.hidden) closeModal();
+			});
+		})();
+	</script>
 </body>
 </html>

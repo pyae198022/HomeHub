@@ -17,10 +17,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.ojt.dto.AdminDashboardSummary;
+import com.ojt.dto.AdminPropertiesView;
+import com.ojt.dto.AdminPropertyDetail;
+import com.ojt.dto.AdminUserDetail;
+import com.ojt.dto.AdminUsersView;
 import com.ojt.dto.ChangePasswordRequest;
 import com.ojt.dto.UpdateProfileRequest;
-import com.ojt.enums.PropertyApprovalStatus;
-import com.ojt.enums.UserRole;
+import com.ojt.enums.UserStatus;
 import com.ojt.exception.EmailAlreadyExistsException;
 import com.ojt.exception.InvalidPasswordException;
 import com.ojt.model.User;
@@ -45,35 +48,222 @@ public class AdminController {
     @GetMapping({"", "/", "/dashboard"})
     public String dashboard(Authentication authentication, Model model) {
         AdminDashboardSummary summary = adminDashboardService.getDashboardSummary();
-        populateAdminInfo(authentication, model);
+        populateAdminIdentity(authentication, model);
         model.addAttribute("summary", summary);
+        model.addAttribute("pendingBadge", summary.pendingCount());
+        model.addAttribute("reportBadge", summary.openReportCount());
+        model.addAttribute("activeNav", "dashboard");
         return "admin/dashboard";
     }
 
     @GetMapping("/properties")
-    public String allProperties(@RequestParam(required = false) PropertyApprovalStatus status,
-            Authentication authentication, Model model) {
-        populateAdminInfo(authentication, model);
-        model.addAttribute("properties", adminDashboardService.getAllProperties(status));
-        model.addAttribute("selectedStatus", status == null ? "ALL" : status.name());
-        model.addAttribute("summary", adminDashboardService.getDashboardSummary());
+    public String properties(
+            @RequestParam(defaultValue = "all") String status,
+            @RequestParam(defaultValue = "") String q,
+            Authentication authentication,
+            Model model) {
+        AdminPropertiesView view = adminDashboardService.getPropertiesView(status, q);
+        populateAdminIdentity(authentication, model);
+        model.addAttribute("view", view);
+        model.addAttribute("pendingBadge", view.pendingCount());
+        model.addAttribute("reportBadge", view.openReportCount());
+        model.addAttribute("activeNav", "properties");
         return "admin/properties";
     }
 
     @GetMapping("/users")
-    public String allUsers(@RequestParam(required = false) UserRole role,
-            Authentication authentication, Model model) {
-        populateAdminInfo(authentication, model);
-        model.addAttribute("users", adminDashboardService.getAllUsers(role));
-        model.addAttribute("selectedRole", role == null ? "ALL" : role.name());
-        model.addAttribute("summary", adminDashboardService.getDashboardSummary());
+    public String users(
+            @RequestParam(defaultValue = "all") String filter,
+            @RequestParam(defaultValue = "") String q,
+            Authentication authentication,
+            Model model) {
+        Long currentAdminId = extractAdminId(authentication);
+        AdminUsersView view = adminDashboardService.getUsersView(filter, q, currentAdminId);
+        populateAdminIdentity(authentication, model);
+        model.addAttribute("view", view);
+        model.addAttribute("pendingBadge", view.pendingCount());
+        model.addAttribute("reportBadge", view.openReportCount());
+        model.addAttribute("activeNav", "users");
         return "admin/users";
+    }
+
+    @GetMapping("/users/{id}")
+    public String userDetail(
+            @PathVariable Long id,
+            Authentication authentication,
+            Model model) {
+        Long currentAdminId = extractAdminId(authentication);
+        AdminUserDetail detail = adminDashboardService.getUserDetail(id);
+        AdminDashboardSummary summary = adminDashboardService.getDashboardSummary();
+        populateAdminIdentity(authentication, model);
+        model.addAttribute("detail", detail);
+        model.addAttribute("isSelf", currentAdminId != null && currentAdminId.equals(id));
+        model.addAttribute("pendingBadge", summary.pendingCount());
+        model.addAttribute("reportBadge", summary.openReportCount());
+        model.addAttribute("activeNav", "users");
+        return "admin/user-detail";
+    }
+
+    @GetMapping("/properties/{id}")
+    public String propertyDetail(
+            @PathVariable Long id,
+            Authentication authentication,
+            Model model) {
+        AdminPropertyDetail detail = adminDashboardService.getPropertyDetail(id);
+        AdminDashboardSummary summary = adminDashboardService.getDashboardSummary();
+        populateAdminIdentity(authentication, model);
+
+        StringBuilder addressBuilder = new StringBuilder();
+        if (!detail.address().isBlank()) addressBuilder.append(detail.address());
+        if (!detail.township().isBlank()) {
+            if (!addressBuilder.isEmpty()) addressBuilder.append(", ");
+            addressBuilder.append(detail.township()).append(" Township");
+        }
+        if (!detail.region().isBlank()) {
+            if (!addressBuilder.isEmpty()) addressBuilder.append(", ");
+            addressBuilder.append(detail.region());
+        } else if (!detail.city().isBlank()) {
+            if (!addressBuilder.isEmpty()) addressBuilder.append(", ");
+            addressBuilder.append(detail.city());
+        }
+
+        String typeSummary = detail.propertyType();
+        if (!"Land".equalsIgnoreCase(detail.propertyType())) {
+            int beds = detail.bedrooms() != null ? detail.bedrooms() : 0;
+            int baths = detail.bathrooms() != null ? detail.bathrooms() : 0;
+            typeSummary = typeSummary + " · " + beds + " bed · " + baths + " bath";
+        }
+        if (!"—".equals(detail.areaSqft())) {
+            typeSummary = typeSummary + " · " + detail.areaSqft();
+        }
+
+        String sellerSummary = detail.sellerName();
+        if (detail.sellerId() != null) {
+            AdminUserDetail sellerDetail = adminDashboardService.getUserDetail(detail.sellerId());
+            long count = sellerDetail.propertyCount();
+            sellerSummary = detail.sellerName() + " · " + count + (count == 1 ? " property" : " properties")
+                    + " · " + sellerDetail.joinedLabel().toLowerCase(java.util.Locale.ENGLISH);
+        }
+
+        String lowerType = detail.propertyType() != null ? detail.propertyType().toLowerCase(java.util.Locale.ROOT) : "";
+        String thumbType = lowerType.contains("commercial") ? "commercial"
+                : lowerType.contains("land") ? "land"
+                : (lowerType.contains("apartment") || lowerType.contains("condo")) ? "apartment"
+                : "townhouse";
+
+        model.addAttribute("detail", detail);
+        model.addAttribute("fullAddress", addressBuilder.toString());
+        model.addAttribute("typeSummary", typeSummary);
+        model.addAttribute("sellerSummary", sellerSummary);
+        model.addAttribute("thumbType", thumbType);
+        model.addAttribute("pendingBadge", summary.pendingCount());
+        model.addAttribute("reportBadge", summary.openReportCount());
+        model.addAttribute("activeNav", "properties");
+        return "admin/property-detail";
+    }
+
+    @PostMapping("/properties/{id}/approve")
+    public String approveProperty(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "dashboard") String redirectTo,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        adminDashboardService.approveProperty(id, extractAdminId(authentication));
+        redirectAttributes.addFlashAttribute("actionMessage", "Property approved and is now live.");
+        if ("detail".equals(redirectTo)) return "redirect:/admin/properties/" + id;
+        return "properties".equals(redirectTo) ? "redirect:/admin/properties" : "redirect:/admin/dashboard";
+    }
+
+    @PostMapping("/properties/{id}/reject")
+    public String rejectProperty(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "dashboard") String redirectTo,
+            @RequestParam(required = false) String reasonCategory,
+            @RequestParam(required = false) String reason,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        String combinedReason;
+        if (reasonCategory != null && !reasonCategory.isBlank() && reason != null && !reason.isBlank()) {
+            combinedReason = reasonCategory.trim() + ": " + reason.trim();
+        } else if (reason != null && !reason.isBlank()) {
+            combinedReason = reason.trim();
+        } else if (reasonCategory != null && !reasonCategory.isBlank()) {
+            combinedReason = reasonCategory.trim();
+        } else {
+            combinedReason = null;
+        }
+        adminDashboardService.rejectProperty(id, extractAdminId(authentication), combinedReason);
+        redirectAttributes.addFlashAttribute("actionMessage", "Property listing rejected.");
+        if ("detail".equals(redirectTo)) return "redirect:/admin/properties/" + id;
+        return "properties".equals(redirectTo) ? "redirect:/admin/properties" : "redirect:/admin/dashboard";
+    }
+
+    @PostMapping("/users/{id}/suspend")
+    public String suspendUser(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @RequestParam(defaultValue = "users") String from,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        adminDashboardService.updateUserStatus(id, extractAdminId(authentication), UserStatus.SUSPENDED, reason);
+        redirectAttributes.addFlashAttribute("actionMessage", "User account suspended.");
+        return "user-detail".equals(from) ? "redirect:/admin/users/" + id : "redirect:/admin/users";
+    }
+
+    @PostMapping("/users/{id}/reactivate")
+    public String reactivateUser(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @RequestParam(defaultValue = "users") String from,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        String finalReason = (reason == null || reason.isBlank()) ? "Reactivated by admin" : reason;
+        adminDashboardService.updateUserStatus(id, extractAdminId(authentication), UserStatus.ACTIVE, finalReason);
+        redirectAttributes.addFlashAttribute("actionMessage", "User account reactivated.");
+        return "user-detail".equals(from) ? "redirect:/admin/users/" + id : "redirect:/admin/users";
+    }
+
+    @PostMapping("/users/{id}/deactivate")
+    public String deactivateUser(
+            @PathVariable Long id,
+            @RequestParam(required = false) String reason,
+            @RequestParam(defaultValue = "users") String from,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        adminDashboardService.updateUserStatus(id, extractAdminId(authentication), UserStatus.DEACTIVATED, reason);
+        redirectAttributes.addFlashAttribute("actionMessage", "User account deactivated.");
+        return "user-detail".equals(from) ? "redirect:/admin/users/" + id : "redirect:/admin/users";
+    }
+
+    @PostMapping("/users/{id}/restrict")
+    public String restrictUser(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "SUSPENDED") String action,
+            @RequestParam(required = false) String reason,
+            @RequestParam(defaultValue = "users") String from,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        UserStatus targetStatus = "DEACTIVATED".equalsIgnoreCase(action)
+                ? UserStatus.DEACTIVATED
+                : UserStatus.SUSPENDED;
+        adminDashboardService.updateUserStatus(id, extractAdminId(authentication), targetStatus, reason);
+        String msg = targetStatus == UserStatus.DEACTIVATED
+                ? "User account deactivated."
+                : "User account suspended.";
+        redirectAttributes.addFlashAttribute("actionMessage", msg);
+        return "user-detail".equals(from) ? "redirect:/admin/users/" + id : "redirect:/admin/users";
     }
 
     @GetMapping("/settings")
     public String settings(Authentication authentication, Model model) {
-        User admin = profileService.getProfile(requireAdminId(authentication));
-        populateAdminInfo(authentication, model);
+        Long adminId = extractAdminId(authentication);
+        User admin = profileService.getProfile(adminId);
+        AdminDashboardSummary summary = adminDashboardService.getDashboardSummary();
+        populateAdminIdentity(authentication, model);
+        model.addAttribute("adminEmail", admin.getEmail());
+        model.addAttribute("pendingBadge", summary.pendingCount());
+        model.addAttribute("reportBadge", summary.openReportCount());
+
         if (!model.containsAttribute("updateProfileRequest")) {
             UpdateProfileRequest profileForm = new UpdateProfileRequest();
             profileForm.setFullName(admin.getFullName());
@@ -96,13 +286,12 @@ public class AdminController {
             HttpServletResponse servletResponse,
             Model model,
             RedirectAttributes redirectAttributes) {
-
-        Long adminId = requireAdminId(authentication);
+        Long adminId = extractAdminId(authentication);
         if (result.hasErrors()) {
-            populateSettingsModel(adminId, authentication, model);
+            populateAdminIdentity(authentication, model);
+            model.addAttribute("changePasswordRequest", new ChangePasswordRequest());
             return "admin/settings";
         }
-
         try {
             User updated = profileService.updateProfile(adminId, request);
             refreshAuthentication(updated, servletRequest, servletResponse);
@@ -110,7 +299,8 @@ public class AdminController {
             return "redirect:/admin/settings";
         } catch (EmailAlreadyExistsException ex) {
             result.rejectValue("email", "email.exists", ex.getMessage());
-            populateSettingsModel(adminId, authentication, model);
+            populateAdminIdentity(authentication, model);
+            model.addAttribute("changePasswordRequest", new ChangePasswordRequest());
             return "admin/settings";
         }
     }
@@ -122,76 +312,32 @@ public class AdminController {
             Authentication authentication,
             Model model,
             RedirectAttributes redirectAttributes) {
-
-        Long adminId = requireAdminId(authentication);
+        Long adminId = extractAdminId(authentication);
         if (result.hasErrors()) {
-            populateSettingsModel(adminId, authentication, model);
+            User admin = profileService.getProfile(adminId);
+            populateAdminIdentity(authentication, model);
+            UpdateProfileRequest profileForm = new UpdateProfileRequest();
+            profileForm.setFullName(admin.getFullName());
+            profileForm.setPhone(admin.getPhone());
+            profileForm.setEmail(admin.getEmail());
+            model.addAttribute("updateProfileRequest", profileForm);
             return "admin/settings";
         }
-
         try {
             profileService.changePassword(adminId, request);
             redirectAttributes.addFlashAttribute("adminPasswordSuccess", "Your password has been updated.");
             return "redirect:/admin/settings";
         } catch (InvalidPasswordException ex) {
             result.rejectValue("currentPassword", "password.invalid", ex.getMessage());
-            populateSettingsModel(adminId, authentication, model);
-            return "admin/settings";
-        }
-    }
-
-    @PostMapping("/properties/{id}/approve")
-    public String approveProperty(@PathVariable Long id,
-            @RequestParam(required = false) String from,
-            RedirectAttributes redirectAttributes) {
-        adminDashboardService.approveProperty(id);
-        redirectAttributes.addFlashAttribute("actionMessage", "Property approved and is now live.");
-        return "properties".equals(from) ? "redirect:/admin/properties" : "redirect:/admin/dashboard";
-    }
-
-    @PostMapping("/properties/{id}/reject")
-    public String rejectProperty(@PathVariable Long id,
-            @RequestParam(required = false) String from,
-            RedirectAttributes redirectAttributes) {
-        adminDashboardService.rejectProperty(id);
-        redirectAttributes.addFlashAttribute("actionMessage", "Property listing rejected.");
-        return "properties".equals(from) ? "redirect:/admin/properties" : "redirect:/admin/dashboard";
-    }
-
-    private void populateSettingsModel(Long adminId, Authentication authentication, Model model) {
-        User admin = profileService.getProfile(adminId);
-        populateAdminInfo(authentication, model);
-        if (!model.containsAttribute("updateProfileRequest")) {
+            User admin = profileService.getProfile(adminId);
+            populateAdminIdentity(authentication, model);
             UpdateProfileRequest profileForm = new UpdateProfileRequest();
             profileForm.setFullName(admin.getFullName());
             profileForm.setPhone(admin.getPhone());
             profileForm.setEmail(admin.getEmail());
             model.addAttribute("updateProfileRequest", profileForm);
+            return "admin/settings";
         }
-        if (!model.containsAttribute("changePasswordRequest")) {
-            model.addAttribute("changePasswordRequest", new ChangePasswordRequest());
-        }
-    }
-
-    private Long requireAdminId(Authentication authentication) {
-        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails details) {
-            return details.getUser().getUserId();
-        }
-        throw new IllegalStateException("Authenticated admin not found");
-    }
-
-    private void populateAdminInfo(Authentication authentication, Model model) {
-        String adminName = "Site Administrator";
-        String adminInitials = "SA";
-        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails details) {
-            User user = details.getUser();
-            if (user.getFullName() != null && !user.getFullName().isBlank()) {
-                adminName = user.getFullName().trim();
-                adminInitials = extractInitials(adminName);
-            }
-        }
-        model.addAttribute("adminName", adminName);
-        model.addAttribute("adminInitials", adminInitials);
     }
 
     private void refreshAuthentication(User updatedUser,
@@ -204,6 +350,29 @@ public class AdminController {
         context.setAuthentication(newAuth);
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, request, response);
+    }
+
+    private Long extractAdminId(Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails details) {
+            return details.getUser().getUserId();
+        }
+        return null;
+    }
+
+    private void populateAdminIdentity(Authentication authentication, Model model) {
+        String adminName = "Site Administrator";
+        String adminInitials = "SA";
+
+        if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails details) {
+            User user = details.getUser();
+            if (user.getFullName() != null && !user.getFullName().isBlank()) {
+                adminName = user.getFullName().trim();
+                adminInitials = extractInitials(adminName);
+            }
+        }
+
+        model.addAttribute("adminName", adminName);
+        model.addAttribute("adminInitials", adminInitials);
     }
 
     private String extractInitials(String fullName) {
