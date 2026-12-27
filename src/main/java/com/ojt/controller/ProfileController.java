@@ -158,6 +158,7 @@ public class ProfileController {
         model.addAttribute("userName", displayName);
         model.addAttribute("userInitials", extractInitials(displayName));
         model.addAttribute("roleLabel", formatRole(user.getRole()));
+        model.addAttribute("homeUrl", user.getRole() == UserRole.ADMIN ? "/admin/dashboard" : "/buyer");
         model.addAttribute("memberSince", user.getCreatedAt() != null
                 ? "Member since " + user.getCreatedAt().format(MEMBER_SINCE_FORMAT)
                 : "");

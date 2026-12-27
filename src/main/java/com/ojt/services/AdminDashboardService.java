@@ -1,22 +1,33 @@
 package com.ojt.services;
 
-import java.util.List;
-
 import com.ojt.dto.AdminDashboardSummary;
-import com.ojt.dto.AdminPropertyItem;
-import com.ojt.dto.AdminUserItem;
-import com.ojt.enums.PropertyApprovalStatus;
-import com.ojt.enums.UserRole;
+import com.ojt.dto.AdminPropertiesView;
+import com.ojt.dto.AdminPropertyDetail;
+import com.ojt.dto.AdminUserDetail;
+import com.ojt.dto.AdminUsersView;
+import com.ojt.enums.UserStatus;
 
 public interface AdminDashboardService {
 
     AdminDashboardSummary getDashboardSummary();
 
-    List<AdminPropertyItem> getAllProperties(PropertyApprovalStatus status);
+    AdminPropertiesView getPropertiesView(String statusFilter, String query);
 
-    List<AdminUserItem> getAllUsers(UserRole role);
+    AdminPropertyDetail getPropertyDetail(Long propertyId);
+
+    AdminUsersView getUsersView(String filter, String query, Long currentAdminId);
+
+    AdminUserDetail getUserDetail(Long userId);
 
     void approveProperty(Long propertyId);
 
+    void approveProperty(Long propertyId, Long adminId);
+
     void rejectProperty(Long propertyId);
+
+    void rejectProperty(Long propertyId, Long adminId, String reason);
+
+    void updateUserStatus(Long userId, Long currentAdminId, UserStatus newStatus);
+
+    void updateUserStatus(Long userId, Long currentAdminId, UserStatus newStatus, String reason);
 }

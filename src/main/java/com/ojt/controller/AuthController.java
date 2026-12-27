@@ -41,7 +41,15 @@ public class AuthController {
 	private String baseUrl;
 
 	@GetMapping("/login")
-	public String login() {
+	public String login(HttpServletRequest request, Model model) {
+		var session = request.getSession(false);
+		if (session != null) {
+			Object restrictedMsg = session.getAttribute("LOGIN_ERROR_MESSAGE");
+			if (restrictedMsg != null) {
+				model.addAttribute("loginError", restrictedMsg.toString());
+				session.removeAttribute("LOGIN_ERROR_MESSAGE");
+			}
+		}
 		return "auth/login";
 	}
 

@@ -14,6 +14,6 @@ public record AdminDashboardSummary(
         String oldestReportLabel,
         long suspendedUsers,
         long deactivatedUsers,
-        List<PendingPropertyItem> pendingItems,
+        List<AdminPropertyItem> pendingItems,
         List<ReportedPropertyItem> reportedItems) {
 }

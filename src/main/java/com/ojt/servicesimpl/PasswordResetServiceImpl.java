@@ -46,7 +46,7 @@ public class PasswordResetServiceImpl implements PasswordResetService {
     @Override
     @Transactional
     public void requestReset(String email, String baseUrl) {
-        if (email == null || email.isBlank()) {
+        if (email == null) {
             return;
         }
         userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT)).ifPresent(user -> {
@@ -58,20 +58,39 @@ public class PasswordResetServiceImpl implements PasswordResetService {
             resetToken.setCreatedAt(LocalDateTime.now());
             resetToken.setExpiresAt(LocalDateTime.now().plusMinutes(TOKEN_LIFETIME_MINUTES));
             tokenRepository.save(resetToken);
-            sendResetEmail(user, baseUrl, rawToken);
+            sendResetEmail(user, baseUrl, String.valueOf(resetToken.getId()));
         });
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isTokenValid(String token) {
-        return findUsableToken(token).isPresent();
+    public boolean isTokenValid(String tokenIdString) {
+        if (tokenIdString == null || tokenIdString.isBlank()) {
+            return false;
+        }
+        Long tokenId;
+        try {
+            tokenId = Long.parseLong(tokenIdString);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        return findUsableToken(tokenId).isPresent();
     }
 
     @Override
     @Transactional
-    public boolean resetPassword(String token, String newPassword) {
-        var resetToken = findUsableToken(token);
+    public boolean resetPassword(String tokenIdString, String newPassword) {
+        if (tokenIdString == null || tokenIdString.isBlank()) {
+            return false;
+        }
+        Long tokenId;
+        try {
+            tokenId = Long.parseLong(tokenIdString);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+
+        var resetToken = findUsableToken(tokenId);
         if (resetToken.isEmpty() || newPassword == null || newPassword.length() < 8) {
             return false;
         }
@@ -84,11 +103,11 @@ public class PasswordResetServiceImpl implements PasswordResetService {
         return true;
     }
 
-    private java.util.Optional<PasswordResetToken> findUsableToken(String token) {
-        if (token == null || token.isBlank()) {
+    private java.util.Optional<PasswordResetToken> findUsableToken(Long tokenId) {
+        if (tokenId == null) {
             return java.util.Optional.empty();
         }
-        return tokenRepository.findByTokenHash(hash(token))
+        return tokenRepository.findById(tokenId)
                 .filter(resetToken -> resetToken.getExpiresAt().isAfter(LocalDateTime.now()));
     }
 

@@ -157,7 +157,7 @@
 						</div>
 
 						<div class="queue-actions">
-							<a class="btn-admin btn-outline" th:href="@{/admin/properties(status='PENDING')}">Review</a>
+							<a class="btn-admin btn-outline" th:href="@{/admin/properties/{id}(id=${item.propertyId})}">Review</a>
 							<form th:action="@{/admin/properties/{id}/reject(id=${item.propertyId})}" method="post">
 								<button class="btn-admin btn-reject" type="submit">Reject</button>
 							</form>
