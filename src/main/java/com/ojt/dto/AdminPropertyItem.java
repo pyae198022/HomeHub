@@ -4,8 +4,8 @@ public record AdminPropertyItem(
         Long propertyId,
         String title,
         String metaLine,
-        String sellerLine,
+        String submittedLine,
         String approvalStatus,
-        String createdLabel,
+        String submittedDate,
         String thumbType) {
 }

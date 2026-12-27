@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f8fafc" />
+<title th:text="'Review: ' + ${detail.title} + ' · HomeHub Admin'">Review property · HomeHub Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+	href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+	rel="stylesheet" />
+<link rel="stylesheet" th:href="@{/css/admin-dashboard.css}" />
+</head>
+<body>
+	<div class="admin-shell">
+		<!-- Sidebar -->
+		<aside class="admin-sidebar">
+			<a class="admin-brand" th:href="@{/admin/dashboard}" aria-label="HomeHub Admin">
+				<span class="admin-brand-icon" aria-hidden="true">
+					<svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<defs>
+							<linearGradient id="hhLogoGradAdmRev" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+								<stop offset="0%" stop-color="#3b73f5"/>
+								<stop offset="100%" stop-color="#1d44b8"/>
+							</linearGradient>
+						</defs>
+						<rect width="36" height="36" rx="9" fill="url(#hhLogoGradAdmRev)"/>
+						<path d="M8.5 17.5 18 9.2l9.5 8.3" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+						<path d="M12 16.8V26a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 24 26v-9.2" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+						<path d="M15.4 20.6h5.2M15.4 20.6V27M20.6 20.6V27" stroke="#c7dcff" stroke-width="2" stroke-linecap="round"/>
+						<rect x="16.5" y="13.8" width="3" height="3" rx="0.6" fill="#c7dcff"/>
+					</svg>
+				</span>
+				<span class="admin-brand-text">Home<span>Hub</span></span>
+			</a>
+
+			<nav class="admin-nav" aria-label="Admin navigation">
+				<a class="admin-nav-item" th:href="@{/admin/dashboard}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Dashboard</span>
+				</a>
+				<a class="admin-nav-item active" th:href="@{/admin/properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Properties</span>
+					<span class="nav-badge" th:if="${pendingBadge > 0}" th:text="${pendingBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/dashboard#reported-properties}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Reports</span>
+					<span class="nav-badge" th:if="${reportBadge > 0}" th:text="${reportBadge}">0</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/users}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Users</span>
+				</a>
+				<a class="admin-nav-item" th:href="@{/admin/settings}">
+					<span class="nav-dot" aria-hidden="true"></span>
+					<span>Settings</span>
+				</a>
+			</nav>
+
+			<a class="admin-user-footer" th:href="@{/admin/settings}">
+				<span class="admin-avatar" th:text="${adminInitials}">SA</span>
+				<div class="admin-user-copy">
+					<strong th:text="${adminName}">Site Administrator</strong>
+					<span>Admin</span>
+				</div>
+			</a>
+		</aside>
+
+		<!-- Main content -->
+		<main class="admin-main">
+			<a class="back-link-admin" th:href="@{/admin/properties}">← All properties</a>
+
+			<header class="review-header-row">
+				<div>
+					<h1>Review property</h1>
+					<p>Check the details, then approve or reject.</p>
+				</div>
+				<span class="pill review-status-pill"
+					th:classappend="' pill-' + ${#strings.toLowerCase(detail.approvalStatus)}"
+					th:text="${#strings.capitalize(#strings.toLowerCase(detail.approvalStatus))} + ' · submitted ' + ${detail.createdLabel}">
+					Pending · submitted today
+				</span>
+			</header>
+
+			<div class="admin-alert" th:if="${actionMessage}" th:text="${actionMessage}"></div>
+
+			<div class="review-layout">
+				<!-- Left: Property details card -->
+				<div class="review-left-col">
+					<section class="panel-card review-detail-card">
+						<!-- 3-tile gallery -->
+						<div class="review-gallery">
+							<div class="review-gallery-tile review-gallery-main">
+								<img th:if="${!detail.imageUrls.isEmpty()}" th:src="${detail.imageUrls[0]}" th:alt="${detail.title}" />
+								<svg th:if="${detail.imageUrls.isEmpty() && thumbType == 'townhouse'}" viewBox="0 0 560 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<defs>
+										<linearGradient id="revSkyGold" x1="0" y1="0" x2="0" y2="1">
+											<stop offset="0%" stop-color="#f2d672"/>
+											<stop offset="100%" stop-color="#fbf3cb"/>
+										</linearGradient>
+									</defs>
+									<rect width="560" height="360" fill="url(#revSkyGold)"/>
+									<polygon points="0,320 140,165 300,305 445,175 560,295 560,335 0,335" fill="#89ab9a"/>
+									<rect x="0" y="318" width="560" height="42" fill="#357268"/>
+									<rect x="172" y="148" width="216" height="72" fill="#f1f5f9"/>
+									<rect x="160" y="140" width="240" height="12" fill="#334155"/>
+									<rect x="206" y="162" width="148" height="44" fill="#cbe0fb"/>
+									<rect x="102" y="216" width="356" height="102" fill="#ffffff"/>
+									<rect x="88" y="206" width="384" height="13" fill="#334155"/>
+									<rect x="130" y="234" width="126" height="64" fill="#cbe0fb"/>
+									<rect x="304" y="234" width="126" height="64" fill="#cbe0fb"/>
+								</svg>
+								<svg th:if="${detail.imageUrls.isEmpty() && thumbType == 'commercial'}" viewBox="0 0 560 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<rect width="560" height="360" fill="#c7d8fa"/>
+									<rect x="0" y="305" width="560" height="55" fill="#94a3b8" opacity="0.35"/>
+									<rect x="96" y="110" width="368" height="205" fill="#ffffff"/>
+									<rect x="78" y="92" width="404" height="64" fill="#3b73f5"/>
+									<rect x="140" y="190" width="280" height="125" fill="#dbeafe"/>
+									<rect x="242" y="210" width="76" height="105" fill="#93c5fd"/>
+								</svg>
+								<svg th:if="${detail.imageUrls.isEmpty() && thumbType == 'land'}" viewBox="0 0 560 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<rect width="560" height="360" fill="#d3edf2"/>
+									<polygon points="0,320 140,120 295,295 445,100 560,265 560,335 0,335" fill="#d0dcc6"/>
+									<polygon points="0,320 210,205 410,320 520,170 560,225 560,335 0,335" fill="#b7cba6"/>
+									<rect x="0" y="318" width="560" height="42" fill="#4f822b"/>
+									<circle cx="118" cy="256" r="20" fill="#1b4d2b"/>
+									<circle cx="406" cy="274" r="20" fill="#1b4d2b"/>
+								</svg>
+								<svg th:if="${detail.imageUrls.isEmpty() && thumbType == 'apartment'}" viewBox="0 0 560 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<rect width="560" height="360" fill="#d8e7f8"/>
+									<rect x="180" y="60" width="200" height="270" fill="#94a3b8"/>
+									<rect x="210" y="96" width="36" height="36" fill="#e0f2fe"/>
+									<rect x="314" y="96" width="36" height="36" fill="#e0f2fe"/>
+									<rect x="210" y="160" width="36" height="36" fill="#e0f2fe"/>
+									<rect x="314" y="160" width="36" height="36" fill="#e0f2fe"/>
+									<rect x="210" y="224" width="36" height="36" fill="#e0f2fe"/>
+									<rect x="314" y="224" width="36" height="36" fill="#e0f2fe"/>
+								</svg>
+							</div>
+							<div class="review-gallery-tile">
+								<img th:if="${detail.imageUrls.size() > 1}" th:src="${detail.imageUrls[1]}" th:alt="${detail.title}" />
+								<svg th:unless="${detail.imageUrls.size() > 1}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<rect width="320" height="200" fill="#a8d8ee"/>
+									<polygon points="0,178 85,95 170,170 250,102 320,172 320,185 0,185" fill="#82ad9b"/>
+									<rect x="0" y="176" width="320" height="24" fill="#3a7d3b"/>
+									<rect x="102" y="84" width="116" height="38" fill="#f1f5f9"/>
+									<rect x="96" y="79" width="128" height="7" fill="#334155"/>
+									<rect x="118" y="92" width="84" height="23" fill="#cbe0fb"/>
+									<rect x="64" y="120" width="192" height="56" fill="#ffffff"/>
+									<rect x="56" y="114" width="208" height="8" fill="#334155"/>
+									<rect x="78" y="130" width="70" height="34" fill="#cbe0fb"/>
+									<rect x="172" y="130" width="70" height="34" fill="#cbe0fb"/>
+								</svg>
+							</div>
+							<div class="review-gallery-tile">
+								<img th:if="${detail.imageUrls.size() > 2}" th:src="${detail.imageUrls[2]}" th:alt="${detail.title}" />
+								<svg th:unless="${detail.imageUrls.size() > 2}" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+									<rect width="320" height="200" fill="#b7d5f6"/>
+									<polygon points="0,180 75,92 160,165 245,84 320,162 320,185 0,185" fill="#90ad89"/>
+									<rect x="0" y="176" width="320" height="24" fill="#4f822b"/>
+									<rect x="102" y="98" width="116" height="78" fill="#ffffff"/>
+									<polygon points="82,102 160,40 238,102" fill="#213575"/>
+									<rect x="116" y="114" width="28" height="24" fill="#dcebff"/>
+									<rect x="176" y="114" width="28" height="24" fill="#dcebff"/>
+									<rect x="150" y="140" width="20" height="36" fill="#e59e36"/>
+								</svg>
+							</div>
+						</div>
+
+						<h2 class="review-title" th:text="${detail.title}">Renovated Townhouse</h2>
+						<p class="review-address" th:text="${fullAddress}">7 Thiri Yadanar Road, Zabuthiri Township, Naypyidaw</p>
+
+						<dl class="review-specs">
+							<div class="spec-row">
+								<dt>Listed</dt>
+								<dd th:text="${detail.listingType}">For sale</dd>
+							</div>
+							<div class="spec-row">
+								<dt>Price</dt>
+								<dd th:text="${detail.priceLabel}">MMK 398,000,000 (3,980 lakhs)</dd>
+							</div>
+							<div class="spec-row">
+								<dt>Type</dt>
+								<dd th:text="${typeSummary}">House · 3 bed · 2 bath · 2,100 sq ft</dd>
+							</div>
+							<div class="spec-row">
+								<dt>Seller</dt>
+								<dd>
+									<a th:if="${detail.sellerId != null}" class="spec-seller-link"
+										th:href="@{/admin/users/{id}(id=${detail.sellerId})}"
+										th:text="${sellerSummary}">Sarah Mitchell · 6 properties</a>
+									<span th:if="${detail.sellerId == null}" th:text="${sellerSummary}">Seller</span>
+								</dd>
+							</div>
+						</dl>
+
+						<p class="review-description" th:text="${detail.description}">
+							Property description.
+						</p>
+					</section>
+
+					<!-- Review history (shown when at least one review exists) -->
+					<section class="panel-card" th:if="${!detail.reviews.isEmpty()}">
+						<div class="panel-header">
+							<div class="panel-title-wrap">
+								<h2>Review history</h2>
+							</div>
+						</div>
+						<div class="table-scroll">
+							<table class="admin-table history-table">
+								<thead>
+									<tr>
+										<th>Decision</th>
+										<th>Note</th>
+										<th>Admin</th>
+										<th>Reviewed</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr th:each="r : ${detail.reviews}">
+										<td>
+											<span class="pill" th:classappend="' pill-' + ${#strings.toLowerCase(r.decision)}"
+												th:text="${#strings.capitalize(#strings.toLowerCase(r.decision))}">Approved</span>
+										</td>
+										<td th:text="${r.reason}">Note</td>
+										<td th:text="${r.adminName}">Admin</td>
+										<td th:text="${r.reviewedLabel}">Dec 27, 2026</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</section>
+				</div>
+
+				<!-- Right: Approve & Reject action cards -->
+				<aside class="review-right-col">
+					<section class="panel-card review-side-card">
+						<h2>Approve</h2>
+						<p class="review-side-sub">The property goes live and the seller is notified.</p>
+						<form th:action="@{/admin/properties/{id}/approve(id=${detail.propertyId})}" method="post">
+							<input type="hidden" name="redirectTo" value="detail" />
+							<button class="btn-admin btn-approve btn-full" type="submit">Approve property</button>
+						</form>
+					</section>
+
+					<section class="panel-card review-side-card">
+						<h2>Reject</h2>
+						<p class="review-side-sub">The seller sees your reason and can fix and resubmit.</p>
+						<form th:action="@{/admin/properties/{id}/reject(id=${detail.propertyId})}" method="post" id="reject-property-form">
+							<input type="hidden" name="redirectTo" value="detail" />
+							<input type="hidden" name="reasonCategory" id="reason-category-input" value="Missing photos" />
+
+							<div class="reason-chips" role="group" aria-label="Rejection reason">
+								<button class="reason-chip active" type="button" data-reason="Missing photos">Missing photos</button>
+								<button class="reason-chip" type="button" data-reason="Wrong price">Wrong price</button>
+								<button class="reason-chip" type="button" data-reason="Duplicate">Duplicate</button>
+								<button class="reason-chip" type="button" data-reason="Incomplete details">Incomplete details</button>
+								<button class="reason-chip" type="button" data-reason="Other">Other</button>
+							</div>
+
+							<div class="modal-field">
+								<label for="reject-note">Note to the seller</label>
+								<textarea id="reject-note" name="reason" maxlength="1000"
+									placeholder="Please add at least three clear photos of the interior."></textarea>
+							</div>
+
+							<button class="btn-admin btn-reject-full" type="submit">Reject property</button>
+						</form>
+					</section>
+				</aside>
+			</div>
+		</main>
+	</div>
+
+	<script>
+		(() => {
+			const chips = document.querySelectorAll(".reason-chip");
+			const hiddenInput = document.getElementById("reason-category-input");
+			chips.forEach((chip) => {
+				chip.addEventListener("click", () => {
+					chips.forEach((c) => c.classList.remove("active"));
+					chip.classList.add("active");
+					if (hiddenInput) hiddenInput.value = chip.dataset.reason || "";
+				});
+			});
+		})();
+	</script>
+</body>
+</html>
