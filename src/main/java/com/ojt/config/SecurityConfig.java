@@ -49,7 +49,10 @@ public class SecurityConfig {
                 .successHandler((request, response, authentication) -> {
                     boolean isAdmin = authentication.getAuthorities().stream()
                         .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-                    response.sendRedirect(request.getContextPath() + (isAdmin ? "/admin/dashboard" : "/buyer"));
+                    boolean isSeller = authentication.getAuthorities().stream()
+                        .anyMatch(a -> "ROLE_SELLER".equals(a.getAuthority()));
+                    String target = isAdmin ? "/admin/dashboard" : (isSeller ? "/seller/dashboard" : "/buyer");
+                    response.sendRedirect(request.getContextPath() + target);
                 })
                 .failureHandler((request, response, exception) -> {
                     if (exception instanceof DisabledException || exception instanceof LockedException) {

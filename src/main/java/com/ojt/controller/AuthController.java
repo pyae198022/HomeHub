@@ -121,6 +121,9 @@ public class AuthController {
 			context.setAuthentication(authentication);
 			SecurityContextHolder.setContext(context);
 			securityContextRepository.saveContext(context, request, response);
+			if (user.getRole() == com.ojt.enums.UserRole.SELLER) {
+				return "redirect:/seller/dashboard";
+			}
 			return "redirect:/buyer";
 		} catch (EmailAlreadyExistsException ex) {
 			result.rejectValue("email", "email.exists", ex.getMessage());
