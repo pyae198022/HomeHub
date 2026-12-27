@@ -66,6 +66,7 @@ public class PropertyServiceImpl implements PropertyService {
             boolean typeMatches = type.equals("ALL") || type.equals(property.getListingType());
             boolean keywordMatches = keyword.isBlank()
                     || containsText(property.getTitle(), keyword)
+                    || containsText(property.getCity(), keyword)
                     || containsText(property.getTownship(), keyword);
 
             if (typeMatches && keywordMatches) {
