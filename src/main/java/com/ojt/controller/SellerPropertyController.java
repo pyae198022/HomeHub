@@ -25,6 +25,11 @@ public class SellerPropertyController {
         this.propertyService = propertyService;
     }
 
+    @GetMapping("/list")
+    public String list(){
+        return "seller/propertyList";
+    }
+
     // Show the empty form
     @GetMapping("/add")
     public String showAddForm(@AuthenticationPrincipal CustomUserDetails loginUser, Model model) {

@@ -26,7 +26,7 @@ import com.ojt.dto.AdminStatusHistoryItem;
 import com.ojt.dto.AdminUserDetail;
 import com.ojt.dto.AdminUserRow;
 import com.ojt.dto.AdminUsersView;
-import com.ojt.dto.PendingPropertyItem;
+// import com.ojt.dto.PendingPropertyItem;
 import com.ojt.dto.ReportedPropertyItem;
 import com.ojt.enums.PropertyApprovalStatus;
 import com.ojt.enums.PropertyReportStatus;

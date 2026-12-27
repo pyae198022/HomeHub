@@ -1,9 +1,9 @@
 package com.ojt.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
+// import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,20 +18,20 @@ import lombok.RequiredArgsConstructor;
 
 @Configuration
 @RequiredArgsConstructor
-@PropertySource(value = "classpath:application-local.properties", ignoreResourceNotFound = true)
+// @PropertySource(value = "classpath:application-local.properties", ignoreResourceNotFound = true)
 public class AppAdminInitializer {
 
 	private final UserRepository repo;
 
 	private final PasswordEncoder encoder;
 
-	@Value("${app.admin.name}")
+	@Value("${app.admin.name:Admintester}")
 	private String name;
 
-	@Value("${app.admin.email}")
+	@Value("${app.admin.email:Admin@gmail.com}")
 	private String email;
 
-	@Value("${app.admin.password}")
+	@Value("${app.admin.password:Admin@123}")
 	private String password;
 
 	@Transactional

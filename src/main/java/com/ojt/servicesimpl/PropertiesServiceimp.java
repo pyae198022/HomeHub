@@ -1,0 +1,79 @@
+package com.ojt.servicesimpl;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.ojt.enums.InquiryStatus;
+import com.ojt.enums.PropertyApprovalStatus;
+import com.ojt.enums.ViewingAppointmentStatus;
+import com.ojt.model.Property;
+import com.ojt.repo.InquiryRepository;
+import com.ojt.repo.PropertyRepository;
+import com.ojt.repo.ViewingAppointmentRepository;
+import com.ojt.services.PropertiesService;
+
+@Service
+public class PropertiesServiceimp implements PropertiesService {
+
+    private final PropertyRepository propertyRepository;
+    private final InquiryRepository inquiryRepository;
+    private final ViewingAppointmentRepository viewingAppointmentRepository;
+
+    public PropertiesServiceimp(PropertyRepository propertyRepository
+                                ,InquiryRepository inquiryRepository
+                                ,ViewingAppointmentRepository viewingAppointmentRepository
+    ) {
+        this.propertyRepository = propertyRepository;
+        this.inquiryRepository = inquiryRepository;
+        this.viewingAppointmentRepository = viewingAppointmentRepository;
+    }
+
+    @Override
+    public List<Property> getLatestProperties(Long userId) {
+        return propertyRepository.findTop5BySeller_UserIdOrderByPropertyIdDesc(userId);
+    }
+
+    @Override
+    public long countApprovedProperties(Long userId) {
+        return propertyRepository.countBySeller_UserIdAndApprovalStatus(
+                userId, PropertyApprovalStatus.APPROVED);
+    }
+
+    @Override
+    public long countPendingProperties(Long userId) {
+        return propertyRepository.countBySeller_UserIdAndApprovalStatus(
+                userId, PropertyApprovalStatus.PENDING);
+    }
+
+    @Override
+    public long countInquiries(Long sellerId) {
+        return inquiryRepository.countByPropertySellerUserId(sellerId);
+    }
+
+    @Override
+    public long countWaitingInquiries(Long sellerId) {
+        return inquiryRepository.countByPropertySellerUserIdAndStatus(
+            sellerId, InquiryStatus.WAITING);
+    }
+
+    @Override
+    public long countViewingsThisWeek(Long sellerId) {
+        LocalDate today = LocalDate.now();
+        LocalDate start = today.with(
+                TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+
+        return viewingAppointmentRepository
+                .countByProperty_Seller_UserIdAndAppointmentDateGreaterThanEqualAndAppointmentDateLessThan(
+                        sellerId, start, start.plusWeeks(1));
+    }
+
+    @Override
+    public long countViewingsStatus(Long sellerId) {
+        return viewingAppointmentRepository.countByProperty_Seller_UserIdAndStatus(
+        sellerId, ViewingAppointmentStatus.PENDING);
+    }
+}
