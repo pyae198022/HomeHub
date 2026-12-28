@@ -8,9 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PropertyRepository extends JpaRepository<Property, Long> {
 
+    // ---- Admin ----
     long countByApprovalStatus(PropertyApprovalStatus approvalStatus);
-
-    long countBySeller(User seller);
 
     List<Property> findByApprovalStatusOrderByCreatedAtAsc(PropertyApprovalStatus approvalStatus);
 
@@ -18,5 +17,14 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
 
     List<Property> findAllByOrderByCreatedAtDesc();
 
+    // ---- Seller: My listings ----
+
+    // All properties of one seller, newest first
     List<Property> findBySellerOrderByCreatedAtDesc(User seller);
+
+    // How many properties this seller has
+    long countBySeller(User seller);
+
+    // How many RENT (or SALE) properties this seller has
+    long countBySellerAndListingType(User seller, String listingType);
 }

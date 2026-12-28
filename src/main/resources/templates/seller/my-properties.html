@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My properties | HomeHub</title>
+    <!-- DM Sans (text) and Manrope (headings), same as Pyae Sone's pages -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/my-properties.css}">
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar">
+  <div>
+    <a class="brand" th:href="@{/seller/properties}">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg>
+      </span>
+      <span>Home<b>Hub</b></span>
+    </a>
+    <nav>
+      <a class="nav-item" th:href="@{/seller/dashboard}">Dashboard</a>
+      <a class="nav-item active" th:href="@{/seller/properties}">My listings</a>
+      <a class="nav-item" th:href="@{/seller/inquiries}">Inquiries</a>
+      <a class="nav-item" th:href="@{/seller/applications}">Applications</a>
+      <a class="nav-item" th:href="@{/seller/viewings}">Viewings</a>
+      <a class="nav-item" href="#">Settings</a>
+    </nav>
+  </div>
+  <div class="profile">
+    <div class="avatar" th:text="${#strings.substring(seller.fullName, 0, 1)}">S</div>
+    <div>
+      <strong th:text="${seller.fullName}">Seller name</strong>
+      <small>Seller</small>
+    </div>
+  </div>
+</aside>
+
+<!-- ========== Main ========== -->
+<main>
+
+  <!-- Title and Add button -->
+  <div class="page-top">
+    <div>
+      <h1>My properties</h1>
+      <p class="subtitle">See all the properties you have listed.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/seller/properties/add}">+ Add property</a>
+  </div>
+
+  <!-- Message after adding a property -->
+  <div class="notice" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+  <!-- Tabs and search box -->
+  <div class="toolbar">
+    <div class="tabs">
+      <a th:href="@{/seller/properties(type='ALL', keyword=${keyword})}"
+         th:classappend="${type == 'ALL'} ? 'active'">All <span th:text="${allCount}">0</span></a>
+      <a th:href="@{/seller/properties(type='SALE', keyword=${keyword})}"
+         th:classappend="${type == 'SALE'} ? 'active'">For sale <span th:text="${saleCount}">0</span></a>
+      <a th:href="@{/seller/properties(type='RENT', keyword=${keyword})}"
+         th:classappend="${type == 'RENT'} ? 'active'">For rent <span th:text="${rentCount}">0</span></a>
+    </div>
+
+    <!-- method="get" puts the search text in the URL: ?keyword=bahan -->
+    <form th:action="@{/seller/properties}" method="get">
+      <input type="hidden" name="type" th:value="${type}">
+      <input class="search" type="text" name="keyword" th:value="${keyword}" placeholder="Search my properties">
+    </form>
+  </div>
+
+  <div class="card">
+
+    <!-- 1. No properties found -->
+    <div class="empty" th:if="${properties.isEmpty()}">
+      <p>No properties found.</p>
+      <a class="btn btn-primary" th:href="@{/seller/properties/add}">Add your first property</a>
+    </div>
+
+    <!-- 2. List of properties -->
+    <table th:unless="${properties.isEmpty()}">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Listed</th>
+          <th>Price</th>
+          <th>Approval</th>
+          <th>Availability</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- th:each = repeat this row for every property -->
+        <tr th:each="property : ${properties}">
+
+          <!-- Photo, title, city and type -->
+          <td>
+            <div class="property">
+              <img class="thumb" th:if="${!property.images.isEmpty()}"
+                   th:src="@{${property.images[0].imageUrl}}" alt="">
+              <div class="thumb thumb-empty" th:if="${property.images.isEmpty()}">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg>
+              </div>
+              <div>
+                <strong th:text="${property.title}">Sunny Family Home</strong>
+                <small th:text="${property.city + ' · ' + property.propertyType}">Yangon · House</small>
+              </div>
+            </div>
+          </td>
+
+          <!-- For sale / For rent -->
+          <td>
+            <span class="badge badge-sale" th:if="${property.listingType == 'SALE'}">For sale</span>
+            <span class="badge badge-rent" th:if="${property.listingType == 'RENT'}">For rent</span>
+          </td>
+
+          <!-- Price in MMK and in lakhs (1 lakh = 100,000) -->
+          <td>
+            <strong>
+              MMK <span th:text="${#numbers.formatDecimal(property.price, 1, 'COMMA', 0, 'POINT')}">485,000,000</span>
+              <span th:if="${property.listingType == 'RENT'}">/mo</span>
+            </strong>
+            <small>
+              <span th:text="${#numbers.formatDecimal(property.price / 100000, 1, 'COMMA', 1, 'POINT')}">4,850.0</span> lakhs
+              <span th:if="${property.listingType == 'RENT'}">/mo</span>
+            </small>
+          </td>
+
+          <!-- PENDING / APPROVED / REJECTED -->
+          <td>
+            <span class="badge" th:classappend="${'status-' + property.approvalStatus}"
+                  th:text="${property.approvalStatus}">PENDING</span>
+          </td>
+
+          <!-- Only approved properties are live -->
+          <td>
+            <span class="availability" th:if="${property.approvalStatus.name() == 'APPROVED'}"
+                  th:text="${property.availabilityStatus}">AVAILABLE</span>
+            <span class="availability not-live" th:unless="${property.approvalStatus.name() == 'APPROVED'}">Not live yet</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</main>
+</body>
+</html>

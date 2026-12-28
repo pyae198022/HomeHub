@@ -12,6 +12,8 @@ import com.ojt.services.PropertyService;
 import java.math.BigDecimal;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class PropertyServiceImpl implements PropertyService {
@@ -47,6 +49,44 @@ public class PropertyServiceImpl implements PropertyService {
 
         // 5. Save the property and its photos to the database
         return propertyRepository.save(property);
+    }
+
+
+        // ---- My listings ----
+
+    @Override
+    public List<Property> getMyProperties(User seller, String type, String keyword) {
+
+        // 1. Get all properties of this seller from the database
+        List<Property> allProperties = propertyRepository.findBySellerOrderByCreatedAtDesc(seller);
+
+        // 2. Keep only the properties that match the tab and the search box
+        List<Property> result = new ArrayList<>();
+        for (Property property : allProperties) {
+            boolean typeMatches = type.equals("ALL") || type.equals(property.getListingType());
+            boolean keywordMatches = keyword.isBlank()
+                    || containsText(property.getTitle(), keyword)
+                    || containsText(property.getCity(), keyword)
+                    || containsText(property.getTownship(), keyword);
+
+            if (typeMatches && keywordMatches) {
+                result.add(property);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public long countMyProperties(User seller, String type) {
+        if (type.equals("ALL")) {
+            return propertyRepository.countBySeller(seller);
+        }
+        return propertyRepository.countBySellerAndListingType(seller, type);
+    }
+
+    // true if "text" contains "keyword" (not case sensitive)
+    private boolean containsText(String text, String keyword) {
+        return text != null && text.toLowerCase().contains(keyword.toLowerCase());
     }
 
     private void copyBasicFields(PropertyForm form, Property property) {
