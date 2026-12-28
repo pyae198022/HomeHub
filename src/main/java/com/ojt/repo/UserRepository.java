@@ -20,4 +20,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByStatus(UserStatus status);
 
     List<User> findAllByOrderByCreatedAtAsc();
+
+    List<User> findByUserId(Long userId);
 }

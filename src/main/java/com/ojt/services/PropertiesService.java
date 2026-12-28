@@ -3,6 +3,7 @@ package com.ojt.services;
 import java.util.List;
 
 import com.ojt.model.Property;
+import com.ojt.model.User;
 
 public interface PropertiesService {
 
@@ -19,4 +20,8 @@ public interface PropertiesService {
     long countViewingsThisWeek(Long sellerId);
 
     long countViewingsStatus(Long sellerId);
+
+    List<Property> findPropertyById(long id);
+
+    List<User> findByid(long id);
 }

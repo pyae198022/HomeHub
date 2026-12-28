@@ -11,8 +11,10 @@ import com.ojt.enums.InquiryStatus;
 import com.ojt.enums.PropertyApprovalStatus;
 import com.ojt.enums.ViewingAppointmentStatus;
 import com.ojt.model.Property;
+import com.ojt.model.User;
 import com.ojt.repo.InquiryRepository;
 import com.ojt.repo.PropertyRepository;
+import com.ojt.repo.UserRepository;
 import com.ojt.repo.ViewingAppointmentRepository;
 import com.ojt.services.PropertiesService;
 
@@ -22,19 +24,27 @@ public class PropertiesServiceimp implements PropertiesService {
     private final PropertyRepository propertyRepository;
     private final InquiryRepository inquiryRepository;
     private final ViewingAppointmentRepository viewingAppointmentRepository;
+    private final UserRepository userRepository;
 
     public PropertiesServiceimp(PropertyRepository propertyRepository
                                 ,InquiryRepository inquiryRepository
                                 ,ViewingAppointmentRepository viewingAppointmentRepository
+                                ,UserRepository userRepository
     ) {
         this.propertyRepository = propertyRepository;
         this.inquiryRepository = inquiryRepository;
         this.viewingAppointmentRepository = viewingAppointmentRepository;
+        this.userRepository = userRepository;
     }
 
     @Override
     public List<Property> getLatestProperties(Long userId) {
         return propertyRepository.findTop5BySeller_UserIdOrderByPropertyIdDesc(userId);
+    }
+
+    @Override
+    public List<Property> findPropertyById(long id) {
+        return propertyRepository.findByPropertyId(id);
     }
 
     @Override
@@ -75,5 +85,10 @@ public class PropertiesServiceimp implements PropertiesService {
     public long countViewingsStatus(Long sellerId) {
         return viewingAppointmentRepository.countByProperty_Seller_UserIdAndStatus(
         sellerId, ViewingAppointmentStatus.PENDING);
+    }
+
+    @Override
+    public List<User> findByid(long id) {
+        return userRepository.findByUserId(id);
     }
 }

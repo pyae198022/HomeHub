@@ -37,7 +37,7 @@ public class SecurityConfig {
                                             UserStatusHistoryRepository userStatusHistoryRepository) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/buyer", "/buyer/dashboard", "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/", "/buyer", "/buyer/dashboard", "/property/details/**", "/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password", "/error", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/seller/**").hasRole("SELLER")
                 .anyRequest().authenticated())

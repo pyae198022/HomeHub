@@ -102,7 +102,8 @@
   filterForm.addEventListener("reset", () => { window.setTimeout(() => { page = 0; queryInput.value = ""; render(); }, 0); });
   searchForm.addEventListener("submit", (event) => { event.preventDefault(); page = 0; render(); });
   sortInput.addEventListener("change", () => { page = 0; render(); });
-  document.querySelectorAll("[data-listing]").forEach((link) => {
+  // document.querySelectorAll("[data-listing]").forEach((link) => {
+    document.querySelectorAll(".market-nav [data-listing]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
       listingType = link.dataset.listing;

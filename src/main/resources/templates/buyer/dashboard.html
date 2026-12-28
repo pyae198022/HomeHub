@@ -155,62 +155,68 @@
 					         data-price=${prop.priceLakhs},
 					         data-beds=${prop.bedrooms},
 					         data-date=${prop.dateOrder}">
-					<div class="property-cover">
-						<span class="sale-badge" th:text="${prop.badgeLabel}">For sale</span>
-						<a class="favorite-guest" th:href="${isLoggedIn} ? '#' : @{/auth/login}" aria-label="Save this home">
-							<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-						</a>
-						<!-- Cottage / House -->
-						<svg th:if="${prop.coverTheme == 'cottage'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-							<rect width="420" height="260" fill="#b7d5f6"/>
-							<polygon points="0,235 95,120 205,215 320,105 420,210 420,245 0,245" fill="#90ad89"/>
-							<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
-							<rect x="132" y="128" width="156" height="104" fill="#ffffff"/>
-							<polygon points="104,132 210,48 316,132" fill="#213575"/>
-							<rect x="150" y="148" width="38" height="34" fill="#dcebff"/>
-							<rect x="232" y="148" width="38" height="34" fill="#dcebff"/>
-							<rect x="196" y="182" width="28" height="50" fill="#e59e36"/>
-						</svg>
-						<!-- Modern Blue -->
-						<svg th:if="${prop.coverTheme == 'modern-blue'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-							<rect width="420" height="260" fill="#a8d8ee"/>
-							<polygon points="0,232 105,125 225,222 335,132 420,224 420,242 0,242" fill="#82ad9b"/>
-							<rect x="0" y="232" width="420" height="28" fill="#3a7d3b"/>
-							<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
-							<rect x="122" y="102" width="176" height="9" fill="#334155"/>
-							<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
-							<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
-							<rect x="68" y="150" width="284" height="10" fill="#334155"/>
-							<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
-							<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
-						</svg>
-						<!-- Modern Gold -->
-						<svg th:if="${prop.coverTheme == 'modern-gold'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-							<rect width="420" height="260" fill="#f5e296"/>
-							<polygon points="0,235 110,122 230,220 340,128 420,218 420,242 0,242" fill="#89ab9a"/>
-							<rect x="0" y="232" width="420" height="28" fill="#357268"/>
-							<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
-							<rect x="122" y="102" width="176" height="9" fill="#334155"/>
-							<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
-							<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
-							<rect x="68" y="150" width="284" height="10" fill="#334155"/>
-							<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
-							<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
-						</svg>
-						<!-- Land -->
-						<svg th:if="${prop.coverTheme == 'land'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-							<rect width="420" height="260" fill="#d3edf2"/>
-							<polygon points="0,232 108,82 225,215 335,70 420,192 420,242 0,242" fill="#d0dcc6"/>
-							<polygon points="0,232 155,148 310,232 395,120 420,160 420,242 0,242" fill="#b7cba6"/>
-							<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
-							<circle cx="88" cy="186" r="15" fill="#1b4d2b"/>
-							<circle cx="304" cy="202" r="15" fill="#1b4d2b"/>
-						</svg>
-					</div>
+						<div class="property-cover">
+							<span class="sale-badge" th:text="${prop.badgeLabel}">For sale</span>
+							<a class="favorite-guest" th:href="@{/property/details/{id}(id=${prop.propertyId})}" aria-label="Save this home">
+								<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+							</a>
+							<!-- Cottage / House -->
+							<svg th:if="${prop.coverTheme == 'cottage'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<rect width="420" height="260" fill="#b7d5f6"/>
+								<polygon points="0,235 95,120 205,215 320,105 420,210 420,245 0,245" fill="#90ad89"/>
+								<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+								<rect x="132" y="128" width="156" height="104" fill="#ffffff"/>
+								<polygon points="104,132 210,48 316,132" fill="#213575"/>
+								<rect x="150" y="148" width="38" height="34" fill="#dcebff"/>
+								<rect x="232" y="148" width="38" height="34" fill="#dcebff"/>
+								<rect x="196" y="182" width="28" height="50" fill="#e59e36"/>
+							</svg>
+							<!-- Modern Blue -->
+							<svg th:if="${prop.coverTheme == 'modern-blue'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<rect width="420" height="260" fill="#a8d8ee"/>
+								<polygon points="0,232 105,125 225,222 335,132 420,224 420,242 0,242" fill="#82ad9b"/>
+								<rect x="0" y="232" width="420" height="28" fill="#3a7d3b"/>
+								<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+								<rect x="122" y="102" width="176" height="9" fill="#334155"/>
+								<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+								<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+								<rect x="68" y="150" width="284" height="10" fill="#334155"/>
+								<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+								<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+							</svg>
+							<!-- Modern Gold -->
+							<svg th:if="${prop.coverTheme == 'modern-gold'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<rect width="420" height="260" fill="#f5e296"/>
+								<polygon points="0,235 110,122 230,220 340,128 420,218 420,242 0,242" fill="#89ab9a"/>
+								<rect x="0" y="232" width="420" height="28" fill="#357268"/>
+								<rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+								<rect x="122" y="102" width="176" height="9" fill="#334155"/>
+								<rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+								<rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+								<rect x="68" y="150" width="284" height="10" fill="#334155"/>
+								<rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+								<rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+							</svg>
+							<!-- Land -->
+							<svg th:if="${prop.coverTheme == 'land'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<rect width="420" height="260" fill="#d3edf2"/>
+								<polygon points="0,232 108,82 225,215 335,70 420,192 420,242 0,242" fill="#d0dcc6"/>
+								<polygon points="0,232 155,148 310,232 395,120 420,160 420,242 0,242" fill="#b7cba6"/>
+								<rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+								<circle cx="88" cy="186" r="15" fill="#1b4d2b"/>
+								<circle cx="304" cy="202" r="15" fill="#1b4d2b"/>
+							</svg>
+							<a class="property-cover-link"
+							   th:href="@{/property/details/{id}(id=${prop.propertyId})}"
+							   th:aria-label="|View ${prop.title}|"></a>
+						</div>
 					<div class="property-details">
-						<strong class="property-price" th:text="${prop.priceDisplay}">MMK 0</strong>
+						<a th:href="@{/property/details/{id}(id=${prop.propertyId})}">
+							<strong class="property-price" th:text="${prop.priceDisplay}">MMK 0</strong>
+						</a>
 						<small class="price-lakhs" th:text="${prop.lakhsDisplay}">0 lakhs</small>
-						<h3 th:text="${prop.title}">Property title</h3>
+						<h3><a th:href="@{/property/details/{id}(id=${prop.propertyId})}"
+							   th:text="${prop.title}">Property title</a></h3>
 						<p class="property-meta" th:text="${prop.metaLine}">Location</p>
 					</div>
 				</article>

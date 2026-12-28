@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunny Family Home with Garden | Keystone Estates</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #71819b;
+      --border: #dce5f0;
+      --blue: #2864ed;
+      --blue-soft: #eff5ff;
+      --green: #16834b;
+      --green-soft: #dcfce7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .site-header {
+      height: 39px;
+      flex: 0 0 39px;
+      border-bottom: 1px solid #edf1f6;
+      background: #fff;
+    }
+
+    .nav-inner {
+      width: min(calc(100% - 40px), 640px);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #1b2942;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      flex: 0 0 18px;
+      place-items: center;
+      border-radius: 5px;
+      background: var(--blue);
+      color: #fff;
+    }
+    .primary-button, .booking-button, .secondary-button { min-height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 12px; font-weight: 700; }
+    .primary-button { color: #fff; background: var(--blue); }
+    .primary-button:hover { background: #1752c7; }
+    .brand-mark svg { width: 12px; height: 12px; }
+    .brand-name span { color: var(--blue); }
+    .main-nav, .account-nav { display: flex; align-items: center; gap: 17px; }
+    .main-nav a, .account-nav a { color: #29364e; font-size: 8px; }
+    .main-nav .active { color: var(--blue); font-weight: 650; }
+    .account-nav { margin-left: auto; gap: 7px; }
+
+    .nav-button {
+      min-height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: #26344c;
+      font-size: 7px;
+      font-weight: 600;
+    }
+
+    .market-signin,
+    .market-create {
+      display: inline-flex;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid var(--input-line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color .15s, background .15s;
+    }
+    .market-signin:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+    .market-create {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+    .market-create:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+    }
+
+    .market-account {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+    .market-account-authed {
+      gap: 22px;
+    }
+    .market-account-link {
+      color: #334155;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color .15s;
+    }
+    .market-account-link:hover {
+      color: var(--blue);
+    }
+
+    .nav-button-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+
+    main {
+      width: min(calc(100% - 40px), 640px);
+      flex: 1;
+      margin: 13px auto 45px;
+    }
+
+    .back-link { display: inline-block; margin-bottom: 9px; color: var(--blue); font-size: 8px; }
+    .back-link:hover { text-decoration: underline; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 32px;
+    }
+
+    .gallery {
+      height: 284px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 7px;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    .main-photo, .gallery-thumbnails { min-width: 0; min-height: 0; overflow: hidden; }
+    .main-photo svg, .thumbnail svg { width: 100%; height: 100%; display: block; }
+    .gallery-thumbnails { display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .thumbnail { position: relative; overflow: hidden; background: #8bd7f4; }
+
+    .photo-count {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      min-height: 20px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 7px;
+      font-weight: 650;
+      box-shadow: 0 2px 7px #17203322;
+      cursor: pointer;
+    }
+
+    .property-info { padding-top: 18px; }
+
+    .status-row { display: flex; align-items: center; gap: 5px; }
+
+    .status {
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 7px;
+      font-weight: 650;
+      line-height: 1;
+    }
+
+    .status-sale { background: #172033; color: #fff; }
+    .status-available { background: var(--green-soft); color: var(--green); }
+
+    h1 {
+      margin: 5px 0 3px;
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: -.035em;
+    }
+
+    .address { margin: 0; color: var(--muted); font-size: 8px; }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 15px 0 0;
+      padding: 12px 0 11px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid #edf1f6;
+      list-style: none;
+    }
+
+    .fact-value { display: block; font-size: 12px; font-weight: 750; }
+    .fact-label { display: block; margin-top: 1px; color: var(--muted); font-size: 7px; }
+
+    .description { margin-top: 15px; }
+    .description h2, .features h2 { margin: 0 0 6px; font-size: 10px; }
+    .description p { margin: 0; color: #334155; font-size: 8px; line-height: 1.65; }
+    .features { margin-top: 17px; }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .feature-list li { display: flex; align-items: center; gap: 6px; font-size: 8px; }
+    .feature-list li::before {
+      width: 10px;
+      height: 10px;
+      flex: 0 0 10px;
+      border-radius: 2px;
+      background: var(--blue);
+      content: "";
+    }
+
+    .seller-card {
+      margin-top: 305px;
+      padding: 13px;
+      border: 1px solid #e5eaf1;
+      border-radius: 9px;
+      background: #fff;
+      box-shadow: 0 6px 16px #17203312;
+    }
+
+    .price { margin: 0; font-size: 16px; line-height: 1.3; letter-spacing: -.025em; }
+    .price-sub { margin: 2px 0 9px; color: var(--blue); font-size: 7px; font-weight: 600; }
+
+    .seller {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid #edf1f6;
+    }
+
+    .seller-avatar {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      flex: 0 0 21px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dceaff;
+      color: var(--blue);
+      font-size: 7px;
+      font-weight: 700;
+    }
+
+    .seller-name { margin: 0; font-size: 7px; font-weight: 700; }
+    .seller-caption { margin: 0; color: var(--muted); font-size: 7px; }
+
+    .sign-in-prompt {
+      margin: 9px 0 7px;
+      padding: 9px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+    }
+
+    .sign-in-prompt h2 { margin: 0; font-size: 8px; }
+    .sign-in-prompt > p { margin: 3px 0 6px; color: var(--muted); font-size: 7px; }
+
+    .account-benefits {
+      display: grid;
+      gap: 5px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .account-benefits li { display: flex; align-items: center; gap: 5px; font-size: 7px; }
+    .account-benefits li::before {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 9px;
+      border-radius: 2px;
+      background: var(--blue);
+      content: "";
+    }
+
+    .account-actions { display: grid; gap: 5px; }
+
+    .account-action {
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .booking h3 { margin: 0 0 9px; font-size: 12px; }
+    .date-options, .time-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 7px; }
+    .date-options button, .time-options button { min-height: 42px; display: grid; place-content: center; gap: 1px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; cursor: pointer; font-size: 10px; }
+    .date-options button span { font-size: 9px; }
+    .date-options button strong { font-size: 10px; }
+    .date-options .selected, .time-options .selected { border-color: var(--blue); color: #fff; background: var(--blue); }
+    .time-options { grid-template-columns: repeat(3, 1fr); }
+    .time-options button { min-height: 32px; }
+    .booking-button { margin-top: 9px; color: var(--blue); background: var(--blue-soft); }
+    .secondary-button { gap: 7px; margin-top: 9px; border: 1px solid var(--line); }
+    .secondary-button span { font-size: 17px; }
+    .report { margin: 17px 0 0; color: var(--muted); text-align: center; font-size: 10px; }
+    .report a { color: #dc3545; }
+
+    .account-action-primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    .account-action:hover { filter: brightness(.97); }
+    .return-note { margin: 8px 0 0; color: var(--muted); font-size: 7px; text-align: center; }
+
+    .site-footer {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      border-top: 1px solid #edf1f6;
+      color: var(--muted);
+      font-size: 7px;
+    }
+
+    .footer-inner {
+      width: min(calc(100% - 40px), 640px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 auto;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    @media (max-width: 650px) {
+      .content-grid { grid-template-columns: minmax(0, 1fr) 210px; gap: 18px; }
+      .gallery { height: 250px; }
+      .seller-card { margin-top: 268px; padding: 11px; }
+    }
+
+    @media (max-width: 540px) {
+      .nav-inner, main, .footer-inner { width: calc(100% - 28px); }
+      .nav-inner { gap: 13px; }
+      .main-nav, .account-nav { gap: 9px; }
+      .content-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .gallery { height: clamp(190px, 58vw, 280px); }
+      .seller-card { margin-top: 18px; }
+      .property-info { padding-top: 14px; }
+    }
+
+    @media (max-width: 380px) {
+      .nav-inner { gap: 9px; }
+      .brand { font-size: 10px; }
+      .main-nav { gap: 8px; }
+      .account-nav { gap: 5px; }
+      .nav-button { padding: 0 6px; font-size: 7px; }
+      .gallery { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+      h1 { font-size: 18px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding: 8px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="#" aria-label="Keystone Estates home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z" /></svg>
+        </span>
+        <span class="brand-name">Keystone <span>Estates</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="@{/}">Buy</a>
+        <a th:href="@{/}">Rent</a>
+      </nav>
+      <!-- Before login -->
+      <div class="market-account" th:unless="${isLoggedIn}">
+        <a class="market-signin" th:href="@{/auth/login}">Sign in</a>
+        <a class="market-create" th:href="@{/auth/register}">Create account</a>
+      </div>
+
+      <!-- After login (Buyer / Rent) -->
+      <div class="market-account market-account-authed" th:if="${isLoggedIn}">
+        <a class="market-account-link" href="#">Saved</a>
+        <a class="market-account-link" href="#">My activity</a>
+        <a class="seller-avatar" th:href="@{/profile}" th:text="${userInitials}" th:title="${userName}" aria-label="Your profile">U</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <a class="back-link" th:href="${isLoggedIn} ? @{/buyer/dashboard} : @{/}">← Back to results</a>
+    <div class="content-grid">
+      <div class="property-content">
+        <section class="gallery" aria-label="Property photos">
+          <div class="main-photo" role="img" aria-label="Sunny Family Home with Garden">
+            <svg viewBox="0 0 422 284" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="house-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#91c5ff" />
+                  <stop offset="1" stop-color="#d5eaff" />
+                </linearGradient>
+              </defs>
+              <rect width="422" height="284" fill="url(#house-sky)" />
+              <path d="M0 205 90 151l101 57v76H0zm224 3 100-58 98 57v82H224z" fill="#91b48a" />
+              <rect x="123" y="153" width="185" height="131" fill="#fff" />
+              <path d="m105 165 110-81 116 81z" fill="#203d82" />
+              <rect x="145" y="185" width="35" height="31" fill="#b9ddff" />
+              <rect x="252" y="185" width="35" height="31" fill="#b9ddff" />
+              <rect x="200" y="207" width="33" height="77" fill="#f59e0b" />
+              <rect y="260" width="422" height="24" fill="#43823d" />
+            </svg>
+          </div>
+          <div class="gallery-thumbnails">
+            <div class="thumbnail" role="img" aria-label="Front exterior of the home">
+              <svg viewBox="0 0 211 138" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="211" height="138" fill="#7bd8f6" />
+                <path d="M0 81 54 53l49 29v44H0zm130 0 37-24 44 25v45h-81z" fill="#80b69b" />
+                <rect x="42" y="66" width="127" height="61" fill="#fff" />
+                <path d="M36 63h139v6H36zm28-23h84v8H64z" fill="#344156" />
+                <rect x="76" y="51" width="50" height="13" fill="#b9d8ff" />
+                <rect x="53" y="80" width="43" height="24" fill="#b9d8ff" />
+                <rect x="106" y="80" width="43" height="24" fill="#b9d8ff" />
+                <rect y="127" width="211" height="11" fill="#14834d" />
+              </svg>
+            </div>
+            <div class="thumbnail" role="img" aria-label="Garden and rear exterior of the home">
+              <svg viewBox="0 0 211 138" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="211" height="138" fill="#ffdf74" />
+                <path d="M0 88 48 57l56 31v39H0zm129 0 40-27 42 26v41h-83z" fill="#82b29b" />
+                <rect x="41" y="72" width="129" height="55" fill="#fff" />
+                <path d="M35 69h140v6H35zm29-22h84v7H64z" fill="#344156" />
+                <rect x="77" y="54" width="49" height="13" fill="#b9d8ff" />
+                <rect x="53" y="84" width="44" height="23" fill="#b9d8ff" />
+                <rect x="107" y="84" width="44" height="23" fill="#b9d8ff" />
+                <rect y="127" width="211" height="11" fill="#117f70" />
+              </svg>
+              <button class="photo-count" type="button">All 12 photos</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="property-info" aria-labelledby="property-title">
+          <div class="status-row">
+            <span class="status status-sale"
+            th:text="${#strings.toUpperCase(property.listingType) == 'RENT' ? 'For rent' : 'For sale'}"></span>
+            <span class="status status-available" th:text="${property.approvalStatus}"></span>
+          </div>
+          <h1 id="property-title" th:text="${property.title}"></h1>
+          <p class="address"><span th:text="${property.address}"></span>, <span th:text="${property.township}"></span>, <span th:text="${property.city}"></span></p>
+
+          <ul class="facts" aria-label="Property details">
+            <li><span class="fact-value" th:text="${property.bedrooms}"></span><span class="fact-label">Bedrooms</span></li>
+            <li><span class="fact-value" th:text="${property.bathrooms}"></span><span class="fact-label">Bathrooms</span></li>
+            <li><span class="fact-value" th:text="${property.areaSqft}"></span><span class="fact-label">Sq ft</span></li>
+            <li><span class="fact-value" th:text="${property.propertyType}"></span><span class="fact-label">Type</span></li>
+          </ul>
+
+          <section class="description" aria-labelledby="about-title">
+            <h2 id="about-title">About this home</h2>
+            <p th:text="${property.description}"></p>
+          </section>
+
+          <section class="features" aria-labelledby="features-title">
+            <h2 id="features-title">Features</h2>
+            <ul class="feature-list">
+              <li>Fenced back garden</li>
+              <li>Covered patio</li>
+              <li>Two-car garage</li>
+              <li>Open-plan kitchen</li>
+            </ul>
+          </section>
+
+          <section class="copy-section rental-terms" th:if="${#strings.toUpperCase(property.listingType) == 'RENT'}">
+            <h2>Rental terms</h2>
+            <div class="term-grid">
+              <div><span>Available from</span><strong th:text="${property.availableFrom != null ? #temporals.format(property.availableFrom, 'd MMMM yyyy') : 'Contact seller'}">1 January 2027</strong></div>
+              <div><span>Minimum lease</span><strong th:text="${property.minimumLease != null ? property.minimumLease + ' months' : 'Contact seller'}">12 months</strong></div>
+              <div><span>Deposit</span><strong th:text="${property.deposit != null ? 'MMK ' + property.deposit : 'Contact seller'}">2 months rent</strong></div>
+            </div>
+          </section>
+        </section>
+      </div>
+
+      <aside class="seller-card" aria-label="Contact the seller">
+        <h2 class="price">MMK <span th:text="${property.price}"></span></h2>
+        <p class="price-sub"><span th:text="${property.price / 100000}"></span>lakhs</p>
+
+        <div class="seller">
+          <span class="seller-avatar" aria-hidden="true" th:text="${sellerInitial}"></span>
+          <div>
+            <p class="seller-name" th:text="${seller.fullName}"></p>
+            <p class="seller-caption">Seller · replies within a day</p>
+          </div>
+        </div>
+
+        <div class="" th:unless="${isLoggedIn}">
+          <section class="sign-in-prompt" aria-labelledby="sign-in-heading">
+            <h2 id="sign-in-heading">Sign in to contact the seller</h2>
+            <p>With a free account you can:</p>
+            <ul class="account-benefits">
+              <li>Send a purchase inquiry</li>
+              <li>Book a viewing appointment</li>
+              <li>Save this property to your favorites</li>
+              <li>Track the status in My activity</li>
+            </ul>
+          </section>
+
+          <div class="account-actions">
+            <a class="account-action account-action-primary" th:href="@{/login}">Sign in</a>
+            <a class="account-action" th:href="@{/register}">Create account</a>
+          </div>
+          <p class="return-note">You will return to this property after signing in.</p>
+        </div>
+
+        <div class="" th:if="${isLoggedIn}">
+          <a class="primary-button"
+             th:if="${#strings.toUpperCase(property.listingType) == 'RENT'}"
+             href="#">Apply to rent</a>
+          <a class="primary-button"
+           th:if="${#strings.toUpperCase(property.listingType) == 'SALE'}"
+           href="#">Apply to buy</a>
+          <p class="helper-text" th:if="${#strings.toUpperCase(property.listingType) == 'RENT'}">
+            Sign in to submit a rental application.
+          </p>
+
+          <div class="booking">
+            <h3>Or book a viewing first</h3>
+            <div class="date-options" aria-label="Choose a viewing date">
+              <button type="button"><span>Sat</span><strong>20</strong></button>
+              <button type="button"><span>Sun</span><strong>21</strong></button>
+              <button type="button"><span>Mon</span><strong>22</strong></button>
+              <button class="selected" type="button"><span>Tue</span><strong>23</strong></button>
+            </div>
+            <div class="time-options" aria-label="Choose a viewing time">
+              <button class="selected" type="button">10:00</button>
+              <button type="button">13:00</button>
+              <button type="button">15:00</button>
+            </div>
+            <a class="booking-button" th:href="@{/auth/login}">Book viewing · Tue 23, 10:00</a>
+          </div>
+
+          <a class="secondary-button" th:href="@{/auth/login}"><span aria-hidden="true">♡</span> Save to favorites</a>
+          <p class="report">Something wrong? <a href="#">Report this listing</a></p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>© 2026 Keystone Estates</span>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#">Buy</a><span>·</span><a href="#">Rent</a><span>·</span><a href="#">Sell</a><span>·</span><a href="#">Help</a><span>·</span><a href="#">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
