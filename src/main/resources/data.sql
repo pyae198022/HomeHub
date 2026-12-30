@@ -127,3 +127,47 @@ FROM users target JOIN users adm ON adm.role = 'ADMIN'
 WHERE target.email = 'kothura@homehub.test'
   AND NOT EXISTS (SELECT 1 FROM user_status_history h WHERE h.user_id = target.user_id AND h.new_status = 'SUSPENDED')
 LIMIT 1;
+
+
+-- INSERT INTO inquiries (buyer_id, property_id, message, status, created_at, updated_at)
+-- SELECT buyer.user_id, p.property_id, sample.message, 'WAITING', sample.created_at, NOW()
+-- FROM (
+--     SELECT 'Sunny Family Home with Garden' AS property_title,
+--            'Is the garden fenced? I am interested in viewing.' AS message,
+--            DATE_SUB(NOW(), INTERVAL 1 DAY) AS created_at
+--     UNION ALL
+--     SELECT 'Colonial-Era Bungalow',
+--            'Could you share more details about the recent restoration?',
+--            DATE_SUB(NOW(), INTERVAL 2 DAY)
+--     UNION ALL
+--     SELECT 'Two-Acre Building Lot',
+--            'Is this land available for purchase?',
+--            DATE_SUB(NOW(), INTERVAL 3 DAY)
+--     UNION ALL
+--     SELECT 'Quiet Bahan City Condo',
+--            'Can I arrange a viewing this week?',
+--            DATE_SUB(NOW(), INTERVAL 4 DAY)
+--     UNION ALL
+--     SELECT 'Renovated Townhouse',
+--            'Is parking included with this property?',
+--            DATE_SUB(NOW(), INTERVAL 5 DAY)
+-- ) AS sample
+-- JOIN users AS buyer ON buyer.email = 'buyer@homehub.test'
+-- JOIN users AS seller ON seller.email = 'seller@homehub.test'
+-- JOIN properties AS p
+--     ON p.title = sample.property_title
+--    AND p.seller_id = seller.user_id
+-- WHERE NOT EXISTS (
+--     SELECT 1
+--     FROM inquiries AS existing
+--     WHERE existing.buyer_id = buyer.user_id
+--       AND existing.property_id = p.property_id
+--       AND existing.message = sample.message
+-- );
+
+-- SELECT u.full_name, p.title, i.status, i.created_at
+-- FROM inquiries i
+-- JOIN users u ON u.user_id = i.buyer_id
+-- JOIN properties p ON p.property_id = i.property_id
+-- WHERE u.email = 'buyer@homehub.test'
+-- ORDER BY i.created_at DESC;

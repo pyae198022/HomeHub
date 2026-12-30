@@ -547,17 +547,17 @@
               <a th:href="@{/seller/inquiries}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Inquiries</span>
-                <span class="nav-badge" th:if="${waitingInquiryCount} > 0" th:text="${waitingInquiryCount}">1</span>
+                <span class="nav-badge" th:if="${waitingInquiryCount > 0}" th:text="${waitingInquiryCount}">1</span>
               </a>
               <a th:href="@{/seller/applications}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Applications</span>
-                <span class="nav-badge" th:if="${pendingRentalApplicationCount} > 0" th:text="${pendingRentalApplicationCount}">1</span>
+                <span class="nav-badge" th:if="${pendingRentalApplicationCount > 0}" th:text="${pendingRentalApplicationCount}">1</span>
               </a>
               <a th:href="@{/seller/viewings}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Viewings</span>
-                <span class="nav-badge" th:if="${viewingCount} > 0" th:text="${viewingCount}">2</span>
+                <span class="nav-badge" th:if="${viewingCount > 0}" th:text="${viewingCount}">2</span>
               </a>
               <a th:href="@{/seller/setting}" class="nav-item">
                 <span class="nav-dot"></span>
@@ -567,10 +567,10 @@
           </div>
 
           <div class="sidebar-footer">
-            <div class="avatar">SM</div>
+            <div class="avatar" th:text="${userInitials}" >SM</div>
             <div class="user-info">
-              <div class="user-name">Sarah Mitchell</div>
-              <div class="user-role">Seller</div>
+              <div class="user-name" th:text="${sellerName}">Seller name</div>
+              <div class="user-role" th:text="${#strings.capitalize(#strings.toLowerCase(sellerRole))}">Seller</div>
             </div>
           </div>
         </aside>
@@ -592,48 +592,62 @@
                 </div>
 
                 <div class="todo-list">
-                  <div class="todo-row" th:if="${viewingCount} > 0">
+                  <div class="todo-row" th:if="${viewingCount > 0}">
                     <div class="todo-left">
-                      <div class="todo-badge blue" th:text="${waitingInquiryCount}">2</div>
+                      <div class="todo-badge blue" th:text="${viewingCount}">2</div>
                       <div class="todo-text">
-                        <h3>Confirm or reject <span th:text="${waitingInquiryCount}"></span> viewing requests</h3>
-                        <p>Emma Johnson &middot; Sun 21 Dec 13:00 and Tue 23 Dec 10:00</p>
+                        <h3>Confirm or reject <span th:text="${viewingCount}"></span> viewing requests</h3>
+                        <p>
+                          <span th:text="${selectedViewingAppointment.buyer.fullName}"></span>&middot;
+                          <span th:text="${selectedViewingAppointment.appointmentDate != null ? selectedViewingAppointment.appointmentDate : selectedViewingAppointment.suggestedDate}"></span>
+                          <span th:text="${selectedViewingAppointment.appointmentTime != null ? selectedViewingAppointment.appointmentTime : selectedViewingAppointment.suggestedTime}"></span>
+                        </p>
                       </div>
                     </div>
                     <a th:href="@{/seller/viewings}" class="btn btn-primary">Open viewings</a>
                   </div>
 
-                  <div class="todo-row" th:if="${pendingRentalApplicationCount} > 0">
+                  <div class="todo-row" th:if="${pendingRentalApplicationCount > 0}">
                     <div class="todo-left">
-                      <div class="todo-badge blue">1</div>
+                      <div class="todo-badge blue" th:text="${pendingRentalApplicationCount}">1</div>
                       <div class="todo-text">
                         <h3>Review a rental application</h3>
-                        <p>Ko Thura applied for Modern Downtown Apartment &middot; yesterday</p>
+                        <p>
+                          <span th:text="${selectedRentalApplication.buyer.fullName}"></span> applied for
+                          <span th:text="${selectedRentalApplication.property.title}">Property title</span> &middot;
+                          <span th:text="${selectedRentalApplication.createdAt}"></span>
+                        </p>
                       </div>
                     </div>
                     <a th:href="@{/seller/applications}" class="btn btn-primary">Review</a>
                   </div>
 
-                  <div class="todo-row" th:if="${waitingInquiryCount} > 0">
+                  <div class="todo-row" th:if="${waitingInquiryCount > 0}">
                     <div class="todo-left">
-                      <div class="todo-badge blue">1</div>
+                      <div class="todo-badge blue" th:text="${waitingInquiryCount}">1</div>
                       <div class="todo-text">
-                        <h3>Reply to Emma Johnson</h3>
-                        <p>New inquiry on Sunny Family Home with Garden &middot; 2 days ago</p>
+                        <h3>Reply to <span th:text="${selectedInquiry.buyer.fullName}"></span></h3>
+                        <p>
+                          New inquiry on <span th:text="${selectedInquiry.property.title}"></span> &middot;
+                          <span th:text="${selectedInquiry.createdAt}"></span>
+                        </p>
                       </div>
                     </div>
                     <a th:href="@{/seller/inquiries}" class="btn btn-outline">Reply</a>
                   </div>
 
-                  <div class="todo-row">
+                  <div class="todo-row" th:if="${propertyWithoutPhotos != null}">
                     <div class="todo-left">
                       <div class="todo-badge yellow">!</div>
                       <div class="todo-text">
-                        <h3>Add photos to Renovated Townhouse</h3>
+                        <h3 th:text="'Add photos to ' + ${propertyWithoutPhotos.title}">Add photos to Renovated Townhouse</h3>
                         <p>Listings with photos are approved faster.</p>
                       </div>
                     </div>
-                    <button type="button" class="btn btn-outline">Add photos</button>
+                    <button type="button" class="btn btn-outline"
+                            th:onclick="|window.location.href='@{/seller/properties/add}?propertyId=${propertyWithoutPhotos.propertyId}'|">
+                      Add photos
+                    </button>
                   </div>
                 </div>
               </section>
