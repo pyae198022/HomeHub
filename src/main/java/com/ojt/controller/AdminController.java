@@ -19,6 +19,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.ojt.dto.AdminDashboardSummary;
 import com.ojt.dto.AdminPropertiesView;
 import com.ojt.dto.AdminPropertyDetail;
+import com.ojt.dto.AdminReportsView;
 import com.ojt.dto.AdminUserDetail;
 import com.ojt.dto.AdminUsersView;
 import com.ojt.dto.ChangePasswordRequest;
@@ -69,6 +70,41 @@ public class AdminController {
         model.addAttribute("reportBadge", view.openReportCount());
         model.addAttribute("activeNav", "properties");
         return "admin/properties";
+    }
+
+    @GetMapping("/reports")
+    public String reports(
+            @RequestParam(defaultValue = "open") String status,
+            Authentication authentication,
+            Model model) {
+        AdminReportsView view = adminDashboardService.getReportsView(status);
+        populateAdminIdentity(authentication, model);
+        model.addAttribute("view", view);
+        model.addAttribute("pendingBadge", view.pendingBadge());
+        model.addAttribute("reportBadge", view.openCount());
+        model.addAttribute("activeNav", "reports");
+        return "admin/reports";
+    }
+
+    @PostMapping("/reports/properties/{propertyId}/dismiss")
+    public String dismissReports(
+            @PathVariable Long propertyId,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        adminDashboardService.dismissReportsForProperty(propertyId, extractAdminId(authentication));
+        redirectAttributes.addFlashAttribute("actionMessage", "Report dismissed. The listing remains live.");
+        return "redirect:/admin/reports";
+    }
+
+    @PostMapping("/reports/properties/{propertyId}/remove")
+    public String removeReportedProperty(
+            @PathVariable Long propertyId,
+            @RequestParam(required = false) String reason,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        adminDashboardService.removeReportedProperty(propertyId, extractAdminId(authentication), reason);
+        redirectAttributes.addFlashAttribute("actionMessage", "Listing removed and hidden from buyers.");
+        return "redirect:/admin/reports";
     }
 
     @GetMapping("/users")

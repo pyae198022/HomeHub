@@ -3,6 +3,7 @@ package com.ojt.services;
 import com.ojt.dto.AdminDashboardSummary;
 import com.ojt.dto.AdminPropertiesView;
 import com.ojt.dto.AdminPropertyDetail;
+import com.ojt.dto.AdminReportsView;
 import com.ojt.dto.AdminUserDetail;
 import com.ojt.dto.AdminUsersView;
 import com.ojt.enums.UserStatus;
@@ -18,6 +19,12 @@ public interface AdminDashboardService {
     AdminUsersView getUsersView(String filter, String query, Long currentAdminId);
 
     AdminUserDetail getUserDetail(Long userId);
+
+    AdminReportsView getReportsView(String statusFilter);
+
+    void dismissReportsForProperty(Long propertyId, Long adminId);
+
+    void removeReportedProperty(Long propertyId, Long adminId, String adminNote);
 
     void approveProperty(Long propertyId);
 

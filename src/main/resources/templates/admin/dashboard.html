@@ -45,7 +45,7 @@
 					<span>Properties</span>
 					<span class="nav-badge" th:if="${summary.pendingCount > 0}" th:text="${summary.pendingCount}">0</span>
 				</a>
-				<a class="admin-nav-item" href="#reported-properties">
+				<a class="admin-nav-item" th:href="@{/admin/reports}">
 					<span class="nav-dot" aria-hidden="true"></span>
 					<span>Reports</span>
 					<span class="nav-badge" th:if="${summary.openReportCount > 0}" th:text="${summary.openReportCount}">0</span>
@@ -180,7 +180,7 @@
 						<h2>Reported properties</h2>
 						<span class="count-pill count-pill-rose" th:text="${summary.openReportCount}">0</span>
 					</div>
-					<a class="panel-link" href="#reported-properties">All reports</a>
+					<a class="panel-link" th:href="@{/admin/reports}">All reports</a>
 				</div>
 
 				<div class="queue-list" th:if="${!summary.reportedItems.isEmpty()}">
@@ -191,7 +191,7 @@
 							<p th:text="${report.detailLine}">Reported 3 times · "Price looks fake"</p>
 						</div>
 						<div class="queue-actions">
-							<a class="btn-admin btn-approve" href="#reported-properties">Review report</a>
+							<a class="btn-admin btn-approve" th:href="@{/admin/reports}">Review report</a>
 						</div>
 					</div>
 				</div>

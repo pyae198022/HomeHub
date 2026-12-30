@@ -1197,6 +1197,60 @@ a { color: inherit; }
   }
 }
 
+/* Reports page helpers */
+.reports-table-card {
+  margin-bottom: 20px;
+}
+.report-reason-cell {
+  max-width: 240px;
+}
+.pill-report-reason {
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+.report-quote {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.report-count-num {
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.reporter-cell span {
+  display: block;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.reporter-cell small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.latest-cell {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.reports-info-card h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 800 16px Manrope, sans-serif;
+}
+.reports-info-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  max-width: 780px;
+}
+
 /* Responsive */
 @media (max-width: 1080px) {
   .stats-grid {
