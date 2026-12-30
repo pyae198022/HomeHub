@@ -35,16 +35,18 @@ public class SellerController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        Long currentUserId = 1L;
+    public String dashboard(Authentication authentication, Model model) {
+        Long currentUserId = extractUserId(authentication);
         List<Property> properties = propertiesService.getLatestProperties(currentUserId);
         model.addAttribute("properties",properties);
         model.addAttribute("approvedCount",propertiesService.countApprovedProperties(currentUserId));
         model.addAttribute("pendingCount",propertiesService.countPendingProperties(currentUserId));
         model.addAttribute("inquiryCount",propertiesService.countInquiries(currentUserId));
         model.addAttribute("waitingInquiryCount",propertiesService.countWaitingInquiries(currentUserId));
+        model.addAttribute("rentalApplicationCount", propertiesService.countRentalApplications(currentUserId));
+        model.addAttribute("pendingRentalApplicationCount", propertiesService.countPendingRentalApplications(currentUserId));
         model.addAttribute("viewingweekCount",propertiesService.countViewingsThisWeek(currentUserId));
-         model.addAttribute("viewingCount",propertiesService.countViewingsStatus(currentUserId));
+        model.addAttribute("viewingCount",propertiesService.countViewingsStatus(currentUserId));
         return "seller/dashboard";
     }
 
@@ -65,8 +67,8 @@ public class SellerController {
 
     @GetMapping("/setting")
     public String settings(Authentication authentication, Model model) {
-        Long adminId = extractAdminId(authentication);
-        User user = profileService.getProfile(adminId);
+        Long UserId = extractUserId(authentication);
+        User user = profileService.getProfile(UserId);
         AdminDashboardSummary summary = adminDashboardService.getDashboardSummary();
         model.addAttribute("adminEmail", user.getEmail());
         model.addAttribute("pendingBadge", summary.pendingCount());
@@ -85,7 +87,7 @@ public class SellerController {
         return "admin/settings";
     }
 
-    private Long extractAdminId(Authentication authentication) {
+    private Long extractUserId(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails details) {
             return details.getUser().getUserId();
         }

@@ -547,17 +547,17 @@
               <a th:href="@{/seller/inquiries}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Inquiries</span>
-                <span class="nav-badge">1</span>
+                <span class="nav-badge" th:if="${waitingInquiryCount} > 0" th:text="${waitingInquiryCount}">1</span>
               </a>
               <a th:href="@{/seller/applications}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Applications</span>
-                <span class="nav-badge">1</span>
+                <span class="nav-badge" th:if="${pendingRentalApplicationCount} > 0" th:text="${pendingRentalApplicationCount}">1</span>
               </a>
               <a th:href="@{/seller/viewings}" class="nav-item">
                 <span class="nav-dot"></span>
                 <span class="nav-label">Viewings</span>
-                <span class="nav-badge">2</span>
+                <span class="nav-badge" th:if="${viewingCount} > 0" th:text="${viewingCount}">2</span>
               </a>
               <a th:href="@{/seller/setting}" class="nav-item">
                 <span class="nav-dot"></span>
@@ -592,7 +592,7 @@
                 </div>
 
                 <div class="todo-list">
-                  <div class="todo-row">
+                  <div class="todo-row" th:if="${viewingCount} > 0">
                     <div class="todo-left">
                       <div class="todo-badge blue" th:text="${waitingInquiryCount}">2</div>
                       <div class="todo-text">
@@ -603,7 +603,7 @@
                     <a th:href="@{/seller/viewings}" class="btn btn-primary">Open viewings</a>
                   </div>
 
-                  <div class="todo-row">
+                  <div class="todo-row" th:if="${pendingRentalApplicationCount} > 0">
                     <div class="todo-left">
                       <div class="todo-badge blue">1</div>
                       <div class="todo-text">
@@ -614,7 +614,7 @@
                     <a th:href="@{/seller/applications}" class="btn btn-primary">Review</a>
                   </div>
 
-                  <div class="todo-row">
+                  <div class="todo-row" th:if="${waitingInquiryCount} > 0">
                     <div class="todo-left">
                       <div class="todo-badge blue">1</div>
                       <div class="todo-text">
@@ -654,8 +654,8 @@
 
                 <div class="stat-card">
                   <span class="stat-label">Rental applications</span>
-                  <div class="stat-value">2</div>
-                  <span class="stat-sub">1 to review</span>
+                  <div class="stat-value" th:text="${rentalApplicationCount}">2</div>
+                  <span class="stat-sub"><span th:text="${pendingRentalApplicationCount}">1</span> to review</span>
                 </div>
 
                 <div class="stat-card">
@@ -691,7 +691,8 @@
                                   <td>
                                     <div class="property-cell">
                                       <div class="thumb" aria-hidden="true">
-                                        <svg viewBox="0 0 64 46" width="64" height="46">
+                                        <!-- <svg th:if="${p.propertyType != 'House' and p.propertyType != 'Apartment' and p.propertyType != 'Condo' and p.propertyType != 'Townhouse' and p.propertyType != 'Land'}"
+                                             viewBox="0 0 64 46" width="64" height="46">
                                           <rect width="64" height="46" fill="#93c5fd" />
                                           <rect y="34" width="64" height="12" fill="#22c55e" />
                                           <polygon points="10,20 32,9 54,20" fill="#1e3a8a" />
@@ -699,6 +700,52 @@
                                           <rect x="19" y="24" width="8" height="8" fill="#7dd3fc" />
                                           <rect x="37" y="24" width="8" height="8" fill="#7dd3fc" />
                                           <rect x="29" y="26" width="6" height="10" fill="#92400e" />
+                                        </svg> -->
+                                        <!-- house -->
+                                        <svg th:if="${p.propertyType == 'House'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                          <rect width="420" height="260" fill="#b7d5f6"/>
+                                          <polygon points="0,235 95,120 205,215 320,105 420,210 420,245 0,245" fill="#90ad89"/>
+                                          <rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+                                          <rect x="132" y="128" width="156" height="104" fill="#ffffff"/>
+                                          <polygon points="104,132 210,48 316,132" fill="#213575"/>
+                                          <rect x="150" y="148" width="38" height="34" fill="#dcebff"/>
+                                          <rect x="232" y="148" width="38" height="34" fill="#dcebff"/>
+                                          <rect x="196" y="182" width="28" height="50" fill="#e59e36"/>
+                                        </svg>
+                                        <!-- Modern Blue -->
+                                        <svg th:if="${p.propertyType == 'Apartment' or p.propertyType == 'Condo'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                          <rect width="420" height="260" fill="#a8d8ee"/>
+                                          <polygon points="0,232 105,125 225,222 335,132 420,224 420,242 0,242" fill="#82ad9b"/>
+                                          <rect x="0" y="232" width="420" height="28" fill="#3a7d3b"/>
+                                          <rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+                                          <rect x="122" y="102" width="176" height="9" fill="#334155"/>
+                                          <rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+                                          <rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+                                          <rect x="68" y="150" width="284" height="10" fill="#334155"/>
+                                          <rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+                                          <rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+                                        </svg>
+                                        <!-- Modern Gold -->
+                                        <svg th:if="${p.propertyType == 'Commercial'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                          <rect width="420" height="260" fill="#f5e296"/>
+                                          <polygon points="0,235 110,122 230,220 340,128 420,218 420,242 0,242" fill="#89ab9a"/>
+                                          <rect x="0" y="232" width="420" height="28" fill="#357268"/>
+                                          <rect x="130" y="108" width="160" height="52" fill="#f1f5f9"/>
+                                          <rect x="122" y="102" width="176" height="9" fill="#334155"/>
+                                          <rect x="154" y="118" width="112" height="32" fill="#cbe0fb"/>
+                                          <rect x="78" y="158" width="264" height="74" fill="#ffffff"/>
+                                          <rect x="68" y="150" width="284" height="10" fill="#334155"/>
+                                          <rect x="96" y="170" width="96" height="46" fill="#cbe0fb"/>
+                                          <rect x="228" y="170" width="96" height="46" fill="#cbe0fb"/>
+                                        </svg>
+                                        <!-- Land -->
+                                        <svg th:if="${p.propertyType == 'Land'}" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                          <rect width="420" height="260" fill="#d3edf2"/>
+                                          <polygon points="0,232 108,82 225,215 335,70 420,192 420,242 0,242" fill="#d0dcc6"/>
+                                          <polygon points="0,232 155,148 310,232 395,120 420,160 420,242 0,242" fill="#b7cba6"/>
+                                          <rect x="0" y="232" width="420" height="28" fill="#4f822b"/>
+                                          <circle cx="88" cy="186" r="15" fill="#1b4d2b"/>
+                                          <circle cx="304" cy="202" r="15" fill="#1b4d2b"/>
                                         </svg>
                                       </div>
                                       <div>

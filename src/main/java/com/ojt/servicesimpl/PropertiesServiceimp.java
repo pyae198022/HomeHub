@@ -9,12 +9,15 @@ import org.springframework.stereotype.Service;
 
 import com.ojt.enums.InquiryStatus;
 import com.ojt.enums.PropertyApprovalStatus;
+import com.ojt.enums.RentalApplicationStatus;
 import com.ojt.enums.ViewingAppointmentStatus;
 import com.ojt.model.Property;
 import com.ojt.repo.InquiryRepository;
 import com.ojt.repo.PropertyRepository;
+import com.ojt.repo.RentalApplicationRepository;
 import com.ojt.repo.ViewingAppointmentRepository;
 import com.ojt.services.PropertiesService;
+import java.util.List;
 
 @Service
 public class PropertiesServiceimp implements PropertiesService {
@@ -22,14 +25,17 @@ public class PropertiesServiceimp implements PropertiesService {
     private final PropertyRepository propertyRepository;
     private final InquiryRepository inquiryRepository;
     private final ViewingAppointmentRepository viewingAppointmentRepository;
+    private final RentalApplicationRepository rentalApplicationRepository;
 
     public PropertiesServiceimp(PropertyRepository propertyRepository
                                 ,InquiryRepository inquiryRepository
                                 ,ViewingAppointmentRepository viewingAppointmentRepository
+                                ,RentalApplicationRepository rentalApplicationRepository
     ) {
         this.propertyRepository = propertyRepository;
         this.inquiryRepository = inquiryRepository;
         this.viewingAppointmentRepository = viewingAppointmentRepository;
+        this.rentalApplicationRepository = rentalApplicationRepository;
     }
 
     @Override
@@ -75,5 +81,17 @@ public class PropertiesServiceimp implements PropertiesService {
     public long countViewingsStatus(Long sellerId) {
         return viewingAppointmentRepository.countByProperty_Seller_UserIdAndStatus(
         sellerId, ViewingAppointmentStatus.PENDING);
+    }
+
+    @Override
+    public long countRentalApplications(Long sellerId) {
+        return rentalApplicationRepository.countByProperty_Seller_UserId(sellerId);
+    }
+
+    @Override
+    public long countPendingRentalApplications(Long sellerId) {
+        return rentalApplicationRepository.countBySellerAndStatuses(
+                sellerId,
+                List.of(RentalApplicationStatus.SUBMITTED, RentalApplicationStatus.UNDER_REVIEW));
     }
 }

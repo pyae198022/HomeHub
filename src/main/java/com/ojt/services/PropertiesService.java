@@ -19,4 +19,8 @@ public interface PropertiesService {
     long countViewingsThisWeek(Long sellerId);
 
     long countViewingsStatus(Long sellerId);
+
+    long countRentalApplications(Long sellerId);
+
+    long countPendingRentalApplications(Long sellerId);
 }
