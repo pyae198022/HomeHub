@@ -53,6 +53,7 @@
 
   <!-- Message after adding a property -->
   <div class="notice" th:if="${successMessage}" th:text="${successMessage}"></div>
+  <div class="notice notice-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
 
   <!-- Tabs and search box -->
   <div class="toolbar">
@@ -89,6 +90,7 @@
           <th>Price</th>
           <th>Approval</th>
           <th>Availability</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -139,6 +141,14 @@
             <span class="availability" th:if="${property.approvalStatus.name() == 'APPROVED'}"
                   th:text="${property.availabilityStatus}">AVAILABLE</span>
             <span class="availability not-live" th:unless="${property.approvalStatus.name() == 'APPROVED'}">Not live yet</span>
+          </td>
+          
+          <!-- Edit and Delete buttons -->
+          <td class="row-actions">
+            <a class="btn-small" th:href="@{/seller/properties/{id}/edit(id=${property.propertyId})}">Edit</a>
+
+            <!-- Opens the "Are you sure?" page (nothing is deleted yet) -->
+            <a class="btn-small btn-delete" th:href="@{/seller/properties/{id}/delete(id=${property.propertyId})}">Delete</a>
           </td>
         </tr>
       </tbody>

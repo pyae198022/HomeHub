@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Add a property | HomeHub</title>
+  <title th:text="${editMode} ? 'Edit property | HomeHub' : 'Add a property | HomeHub'">Add a property | HomeHub</title>
   <!-- DM Sans (text) and Manrope (headings), same as Pyae Sone's pages -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,11 +36,11 @@
 
 <main>
   <a class="back" th:href="@{/seller/properties}">&larr; My properties</a>
-  <h1>Add a property</h1>
-  <p class="subtitle">Fill in the details. You can edit them later.</p>
+  <h1 th:text="${editMode} ? 'Edit property' : 'Add a property'">Add a property</h1>
+    <p class="subtitle" th:text="${editMode} ? 'Change the details. The admin will check them again.' : 'Fill in the details. You can edit them later.'">Fill in the details. You can edit them later.</p>
 
   <div class="page">
-    <form th:action="@{/seller/properties/add}" th:object="${propertyForm}" method="post" enctype="multipart/form-data">
+    <form th:action="${editMode} ? @{/seller/properties/{id}/edit(id=${propertyId})} : @{/seller/properties/add}" th:object="${propertyForm}" method="post" enctype="multipart/form-data">
 
       <div class="notice ok" th:if="${successMessage}" th:text="${successMessage}"></div>
       <div class="notice bad" th:if="${#fields.hasErrors('*')}">Please fix the fields shown in red and choose your photos again.</div>
@@ -158,7 +158,8 @@
         </div>
       </section>
 
-      <section class="card">
+      <!-- Photos only when adding (not when editing) -->
+      <section class="card" th:hidden="${editMode}">
         <div class="photos-head"><h2>Photos</h2><span id="photoCount">0 of 10 selected</span></div>
         <div class="photos" id="photoList">
           <label class="add-photo" id="addPhoto">+ Add photos<small>JPG or PNG, max 5 MB</small>
@@ -171,7 +172,7 @@
       </section>
 
       <div class="actions">
-        <button class="btn primary" type="submit">Submit for approval</button>
+        <button class="btn primary" type="submit" th:text="${editMode} ? 'Save changes' : 'Submit for approval'">Submit for approval</button>
         <a class="btn" th:href="@{/seller/properties}">Cancel</a>
       </div>
     </form>
