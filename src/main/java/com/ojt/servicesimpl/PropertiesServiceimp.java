@@ -91,4 +91,9 @@ public class PropertiesServiceimp implements PropertiesService {
     public List<User> findByid(long id) {
         return userRepository.findByUserId(id);
     }
+
+    // @Override
+    // public List<Property> findByUserId(int userId) {
+    //     return propertyRepository.findByUserId(userId);
+    // }
 }

@@ -25,4 +25,6 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
     long countBySeller_UserIdAndApprovalStatus(Long userId, PropertyApprovalStatus approvalStatus);
 
     List<Property> findByPropertyId(Long propertyId);
+
+    // List<Property> findByUserId(long UserId);
 }

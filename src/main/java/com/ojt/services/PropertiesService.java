@@ -24,4 +24,6 @@ public interface PropertiesService {
     List<Property> findPropertyById(long id);
 
     List<User> findByid(long id);
+
+    // List<Property> findByUserId(int userId);
 }

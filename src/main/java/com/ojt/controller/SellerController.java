@@ -35,8 +35,8 @@ public class SellerController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Model model) {
-        Long currentUserId = 1L;
+    public String dashboard(Authentication authentication, Model model) {
+        Long currentUserId = extractUserId(authentication);
         List<Property> properties = propertiesService.getLatestProperties(currentUserId);
         model.addAttribute("properties",properties);
         model.addAttribute("approvedCount",propertiesService.countApprovedProperties(currentUserId));
@@ -46,11 +46,6 @@ public class SellerController {
         model.addAttribute("viewingweekCount",propertiesService.countViewingsThisWeek(currentUserId));
          model.addAttribute("viewingCount",propertiesService.countViewingsStatus(currentUserId));
         return "seller/dashboard";
-    }
-
-    @GetMapping("/inquiries")
-    public String inquirie(){
-        return "seller/inquirie";
     }
 
     @GetMapping("/applications")
@@ -65,7 +60,7 @@ public class SellerController {
 
     @GetMapping("/setting")
     public String settings(Authentication authentication, Model model) {
-        Long adminId = extractAdminId(authentication);
+        Long adminId = extractUserId(authentication);
         User user = profileService.getProfile(adminId);
         AdminDashboardSummary summary = adminDashboardService.getDashboardSummary();
         model.addAttribute("adminEmail", user.getEmail());
@@ -85,10 +80,10 @@ public class SellerController {
         return "admin/settings";
     }
 
-    private Long extractAdminId(Authentication authentication) {
+    private Long extractUserId(Authentication authentication) {
         if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails details) {
             return details.getUser().getUserId();
         }
-        return null;
+        throw new IllegalStateException("Authenticated user not found");
     }
 }
