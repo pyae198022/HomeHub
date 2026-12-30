@@ -21,3 +21,4 @@ public @interface RegistrationRole {
 
     Class<? extends Payload>[] payload() default {};
 }
+
