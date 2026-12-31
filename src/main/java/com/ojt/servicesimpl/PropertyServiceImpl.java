@@ -19,6 +19,7 @@ import java.math.RoundingMode;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import java.util.Optional;
 
 @Service
 public class PropertyServiceImpl implements PropertyService {
@@ -173,8 +174,12 @@ public class PropertyServiceImpl implements PropertyService {
     // Find a property, but only if it belongs to this seller.
     // Otherwise show "404 Not Found".
     private Property findMyProperty(Long propertyId, User seller) {
-        return propertyRepository.findByPropertyIdAndSeller(propertyId, seller)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Property not found"));
+        Optional<Property> result = propertyRepository.findByPropertyIdAndSeller(propertyId, seller);
+
+        if (result.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Property not found");
+        }
+        return result.get();
     }
 
     // true if "text" contains "keyword" (not case sensitive)
