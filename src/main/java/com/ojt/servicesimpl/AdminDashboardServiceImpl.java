@@ -21,6 +21,8 @@ import com.ojt.dto.AdminPropertyDetail;
 import com.ojt.dto.AdminPropertyItem;
 import com.ojt.dto.AdminPropertiesView;
 import com.ojt.dto.AdminPropertyRow;
+import com.ojt.dto.AdminReportRow;
+import com.ojt.dto.AdminReportsView;
 import com.ojt.dto.AdminReviewItem;
 import com.ojt.dto.AdminStatusHistoryItem;
 import com.ojt.dto.AdminUserDetail;
@@ -29,6 +31,7 @@ import com.ojt.dto.AdminUsersView;
 import com.ojt.dto.PendingPropertyItem;
 import com.ojt.dto.ReportedPropertyItem;
 import com.ojt.enums.PropertyApprovalStatus;
+import com.ojt.enums.PropertyAvailabilityStatus;
 import com.ojt.enums.PropertyReportStatus;
 import com.ojt.enums.PropertyReviewDecision;
 import com.ojt.enums.UserRole;
@@ -447,6 +450,144 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
                 features,
                 reviewItems,
                 latestReviewLabel);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdminReportsView getReportsView(String statusFilter) {
+        String normalizedFilter = (statusFilter == null || statusFilter.isBlank())
+                ? "open"
+                : statusFilter.trim().toLowerCase(Locale.ROOT);
+        boolean showResolved = "resolved".equals(normalizedFilter);
+
+        long pendingBadge = propertyRepository.countByApprovalStatus(PropertyApprovalStatus.PENDING);
+
+        List<PropertyReport> openReports = propertyReportRepository
+                .findByStatusOrderByCreatedAtAsc(PropertyReportStatus.OPEN);
+        Map<Long, List<PropertyReport>> openGrouped = groupReportsByProperty(openReports);
+
+        List<PropertyReport> resolvedReports = propertyReportRepository
+                .findByStatusInOrderByCreatedAtDesc(List.of(PropertyReportStatus.DISMISSED, PropertyReportStatus.REMOVED));
+        Map<Long, List<PropertyReport>> resolvedGrouped = groupReportsByProperty(resolvedReports);
+
+        Map<Long, List<PropertyReport>> targetMap = showResolved ? resolvedGrouped : openGrouped;
+        List<AdminReportRow> rows = new ArrayList<>();
+        int index = 0;
+        for (Map.Entry<Long, List<PropertyReport>> entry : targetMap.entrySet()) {
+            List<PropertyReport> group = entry.getValue();
+            PropertyReport latest = group.stream()
+                    .max(Comparator.comparing(r -> r.getCreatedAt() != null ? r.getCreatedAt() : LocalDateTime.MIN))
+                    .orElse(group.get(0));
+
+            Property prop = latest.getProperty();
+            String propTitle = prop != null ? firstNonBlank(prop.getTitle(), "Property listing") : "Property listing";
+            String sellerName = (prop != null && prop.getSeller() != null && prop.getSeller().getFullName() != null)
+                    ? prop.getSeller().getFullName()
+                    : "Seller";
+            String propType = prop != null ? firstNonBlank(prop.getPropertyType(), "Property") : "Property";
+
+            String reasonLabel = firstNonBlank(latest.getReason(), "Flagged for review");
+            String descText = firstNonBlank(latest.getDescription(), "");
+            String descriptionQuote = descText.isBlank() ? "" : "\"" + descText + "\"";
+
+            String reporterPrimary = (latest.getReporter() != null && latest.getReporter().getFullName() != null)
+                    ? latest.getReporter().getFullName()
+                    : "Buyer";
+            long extraCount = Math.max(0, group.size() - 1);
+            String reporterExtra = extraCount > 0 ? "+" + extraCount : "";
+
+            LocalDateTime latestTime = showResolved && latest.getResolvedAt() != null
+                    ? latest.getResolvedAt()
+                    : latest.getCreatedAt();
+            String latestLabel = formatReportRelativeTime(latestTime);
+
+            PropertyReportStatus st = latest.getStatus() != null ? latest.getStatus() : PropertyReportStatus.OPEN;
+            String resolutionLabel = switch (st) {
+                case OPEN -> "Open";
+                case DISMISSED -> "Dismissed";
+                case REMOVED -> "Removed";
+            };
+
+            rows.add(new AdminReportRow(
+                    entry.getKey(),
+                    propTitle,
+                    sellerName,
+                    reasonLabel,
+                    descriptionQuote,
+                    group.size(),
+                    reporterPrimary,
+                    reporterExtra,
+                    latestLabel,
+                    resolutionLabel,
+                    st.name().toLowerCase(Locale.ROOT),
+                    st == PropertyReportStatus.OPEN,
+                    pickThumbType(propType, index++)));
+        }
+
+        return new AdminReportsView(
+                openGrouped.size(),
+                resolvedGrouped.size(),
+                pendingBadge,
+                showResolved ? "resolved" : "open",
+                rows);
+    }
+
+    @Override
+    @Transactional
+    public void dismissReportsForProperty(Long propertyId, Long adminId) {
+        List<PropertyReport> openReports = propertyReportRepository
+                .findByPropertyPropertyIdAndStatus(propertyId, PropertyReportStatus.OPEN);
+        User admin = adminId != null ? userRepository.findById(adminId).orElse(null) : null;
+        LocalDateTime now = LocalDateTime.now();
+        for (PropertyReport report : openReports) {
+            report.setStatus(PropertyReportStatus.DISMISSED);
+            report.setAdmin(admin);
+            report.setAdminNote("Dismissed by administrator — listing kept live.");
+            report.setResolvedAt(now);
+            propertyReportRepository.save(report);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void removeReportedProperty(Long propertyId, Long adminId, String adminNote) {
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException("Property not found"));
+        property.setAvailabilityStatus(PropertyAvailabilityStatus.HIDDEN);
+        property.setApprovalStatus(PropertyApprovalStatus.REJECTED);
+        propertyRepository.save(property);
+
+        List<PropertyReport> openReports = propertyReportRepository
+                .findByPropertyPropertyIdAndStatus(propertyId, PropertyReportStatus.OPEN);
+        User admin = adminId != null ? userRepository.findById(adminId).orElse(null) : null;
+        LocalDateTime now = LocalDateTime.now();
+        String note = (adminNote != null && !adminNote.isBlank())
+                ? adminNote.trim()
+                : "Listing removed by administrator due to reports.";
+        for (PropertyReport report : openReports) {
+            report.setStatus(PropertyReportStatus.REMOVED);
+            report.setAdmin(admin);
+            report.setAdminNote(note);
+            report.setResolvedAt(now);
+            propertyReportRepository.save(report);
+        }
+    }
+
+    private Map<Long, List<PropertyReport>> groupReportsByProperty(List<PropertyReport> reports) {
+        Map<Long, List<PropertyReport>> grouped = new LinkedHashMap<>();
+        for (PropertyReport report : reports) {
+            Long propId = report.getProperty() != null ? report.getProperty().getPropertyId() : report.getReportId();
+            grouped.computeIfAbsent(propId, k -> new ArrayList<>()).add(report);
+        }
+        return grouped;
+    }
+
+    private String formatReportRelativeTime(LocalDateTime dateTime) {
+        if (dateTime == null) return "Recently";
+        long days = Duration.between(dateTime, LocalDateTime.now()).toDays();
+        if (days <= 0) return "Today";
+        if (days == 1) return "Yesterday";
+        return days + " days ago";
     }
 
     @Override
