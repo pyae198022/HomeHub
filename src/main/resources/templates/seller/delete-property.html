@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delete property | HomeHub</title>
+    <!-- DM Sans (text) and Manrope (headings), same as Pyae Sone's pages -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/my-properties.css}">
+</head>
+<body>
+
+<!-- ========== Sidebar ========== -->
+<aside class="sidebar">
+  <div>
+    <a class="brand" th:href="@{/seller/properties}">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg>
+      </span>
+      <span>Home<b>Hub</b></span>
+    </a>
+    <nav>
+      <a class="nav-item" th:href="@{/seller/dashboard}">Dashboard</a>
+      <a class="nav-item active" th:href="@{/seller/properties}">My listings</a>
+      <a class="nav-item" th:href="@{/seller/inquiries}">Inquiries</a>
+      <a class="nav-item" th:href="@{/seller/applications}">Applications</a>
+      <a class="nav-item" th:href="@{/seller/viewings}">Viewings</a>
+      <a class="nav-item" href="#">Settings</a>
+    </nav>
+  </div>
+  <div class="profile">
+    <div class="avatar" th:text="${#strings.substring(seller.fullName, 0, 1)}">S</div>
+    <div>
+      <strong th:text="${seller.fullName}">Seller name</strong>
+      <small>Seller</small>
+    </div>
+  </div>
+</aside>
+
+<!-- ========== Main ========== -->
+<main>
+
+  <div class="page-top">
+    <div>
+      <h1>Delete property</h1>
+      <p class="subtitle">Please check before you delete.</p>
+    </div>
+  </div>
+
+  <div class="card confirm-card">
+    <h2>Are you sure you want to delete this property?</h2>
+    <p class="warning">This cannot be undone. The property and its photos will be removed.</p>
+
+    <!-- The property that will be deleted -->
+    <div class="property">
+      <img class="thumb" th:if="${!property.images.isEmpty()}"
+           th:src="@{${property.images[0].imageUrl}}" alt="">
+      <div class="thumb thumb-empty" th:if="${property.images.isEmpty()}">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3L12 3z"/></svg>
+      </div>
+      <div>
+        <strong th:text="${property.title}">Sunny Family Home</strong>
+        <small th:text="${property.city + ' · ' + property.propertyType}">Yangon · House</small>
+      </div>
+    </div>
+
+    <!-- Delete changes data, so it is a POST form (not a link) -->
+    <form class="confirm-actions" th:action="@{/seller/properties/{id}/delete(id=${property.propertyId})}" method="post">
+      <button class="btn btn-danger" type="submit">Yes, delete</button>
+      <a class="btn btn-cancel" th:href="@{/seller/properties}">Cancel</a>
+    </form>
+  </div>
+
+</main>
+</body>
+</html>

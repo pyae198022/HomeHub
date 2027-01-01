@@ -4,6 +4,7 @@ import com.ojt.enums.PropertyApprovalStatus;
 import com.ojt.model.Property;
 import com.ojt.model.User;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PropertyRepository extends JpaRepository<Property, Long> {
@@ -27,4 +28,7 @@ public interface PropertyRepository extends JpaRepository<Property, Long> {
 
     // How many RENT (or SALE) properties this seller has
     long countBySellerAndListingType(User seller, String listingType);
+
+    // One property, but only if it belongs to this seller
+    Optional<Property> findByPropertyIdAndSeller(Long propertyId, User seller);
 }

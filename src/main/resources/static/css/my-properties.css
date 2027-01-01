@@ -301,3 +301,60 @@ td small {
   text-align: center;
   color: var(--muted);
 }
+
+.notice-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.row-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+.btn-small {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-delete {
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+/* ===== Delete page ===== */
+.confirm-card {
+  max-width: 560px;
+  padding: 24px;
+}
+.confirm-card h2 {
+  margin: 0 0 8px;
+}
+.confirm-card .property {
+  margin: 20px 0;
+}
+.warning {
+  margin: 0;
+  color: #991b1b;
+}
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+.btn-danger {
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-cancel {
+  border: 1px solid var(--line);
+  background: #fff;
+}

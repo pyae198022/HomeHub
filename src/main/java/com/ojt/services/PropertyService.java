@@ -11,4 +11,12 @@ public interface PropertyService {
         List<Property> getMyProperties(User seller, String type, String keyword);
 
         long countMyProperties(User seller, String type);
+
+        PropertyForm getEditForm(Long propertyId, User seller);
+
+        void updateProperty(Long propertyId, PropertyForm form, User seller);
+
+        Property getMyProperty(Long propertyId, User seller);
+
+        void deleteProperty(Long propertyId, User seller);
 }
