@@ -508,7 +508,7 @@
           <div class="viewing-notice"><strong>Emma also booked a viewing:</strong> Sunday 21 December, 13:00 · see Viewings</div>
 
           <article class="message-bubble">
-            <div class="message-meta"><span th:text="${selectedInquiry.buyer.fullName}"></span> · 2 days ago</div>
+            <div class="message-meta"><span th:text="${selectedInquiry.buyer.fullName}"></span> · <span th:text="${selectedInquiry.createdAt}"></span></div>
             <p class="message-text" th:text="${selectedInquiry.message}">Hi, is this home still available? I would love to arrange a viewing this weekend.</p>
           </article>
 
