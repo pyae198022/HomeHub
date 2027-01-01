@@ -4,12 +4,14 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
 import com.ojt.enums.InquiryStatus;
 import com.ojt.enums.PropertyApprovalStatus;
 import com.ojt.enums.ViewingAppointmentStatus;
+import com.ojt.model.Inquiry;
 import com.ojt.model.Property;
 import com.ojt.model.User;
 import com.ojt.repo.InquiryRepository;
@@ -65,9 +67,32 @@ public class PropertiesServiceimp implements PropertiesService {
     }
 
     @Override
+    public Optional<Inquiry> getInquiryDetails(Long id, Long sellerId) {
+        return inquiryRepository.getInquiryDetailsById(id, sellerId);
+    }
+
+    @Override
     public long countWaitingInquiries(Long sellerId) {
         return inquiryRepository.countByPropertySellerUserIdAndStatus(
             sellerId, InquiryStatus.WAITING);
+    }
+
+    @Override
+    public long countRepliedInquiries(Long sellerId) {
+        return inquiryRepository.countByPropertySellerUserIdAndStatus(
+            sellerId, InquiryStatus.REPLIED);
+    }
+
+    @Override
+    public List<Inquiry> getInquiries(Long sellerId) {
+        return inquiryRepository.findBySellerIdOrderByCreatedAtDesc(
+                sellerId);
+    }
+
+    @Override
+    public List<Inquiry> getStatusInquiries(Long sellerId ,InquiryStatus status) {
+        return inquiryRepository.findBySellerIdAndStatusOrderByCreatedAtDesc(
+                sellerId, status);
     }
 
     @Override

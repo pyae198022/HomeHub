@@ -165,6 +165,7 @@
       min-height: 54px;
       display: flex;
       align-items: center;
+      /* justify-content: space-between; */
       gap: 6px;
       padding: 10px 14px;
       border-bottom: 1px solid #edf1f6;
@@ -180,7 +181,17 @@
       font-size: 10px;
       font-weight: 550;
       cursor: pointer;
+      text-align: center;
+      align-items: center;
     }
+
+    /* filter-btn{
+      display: flex;
+      text-decoration: none;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+    } */
 
     .filter.active { border-color: var(--blue); background: var(--blue); color: #fff; }
 
@@ -197,6 +208,14 @@
       color: inherit;
       text-align: left;
       cursor: pointer;
+    }
+
+    .empty-status {
+      display: block;
+      padding: 20px 14px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
     }
 
     .conversation.selected {
@@ -424,41 +443,55 @@
     <div class="content">
       <header class="page-header">
         <h1>Inquiries</h1>
-        <p class="subtitle">1 waiting for your reply.</p>
+        <p class="subtitle"><span th:text="${waitingInquiryCount}"> </span> waiting for your reply.</p>
       </header>
 
       <section class="inbox" aria-label="Buyer inquiries">
         <div class="conversation-sidebar">
-          <div class="filters" aria-label="Filter conversations">
-            <button class="filter active" type="button">All 2</button>
-            <button class="filter" type="button">Waiting 1</button>
-            <button class="filter" type="button">Replied 1</button>
-          </div>
-          <button class="conversation selected" type="button" aria-current="true">
-            <span class="conversation-avatar">EJ</span>
-            <span class="conversation-main">
-              <span class="conversation-top"><span class="conversation-name">Emma Johnson</span><span class="status status-new">New</span></span>
-              <span class="conversation-property">Sunny Family Home with Garden</span>
-            </span>
-            <span class="conversation-time">2 days ago</span>
-          </button>
-          <button class="conversation" type="button">
+            <div class="filters" aria-label="Filter conversations">
+              <a class="filter filter-btn" th:classappend="${selectedStatus == null} ? ' active' : ''"
+                 th:href="@{/seller/inquiries}">All <span th:text="${inquiries.size()}"></span></a>
+              <a class="filter filter-btn"
+                 th:classappend="${selectedStatus == T(com.ojt.enums.InquiryStatus).WAITING} ? ' active' : ''"
+                 th:href="@{/seller/inquiries(status='WAITING')}">Waiting <span th:text="${waitingInquiryCount}"></span></a>
+              <a class="filter filter-btn"
+                 th:classappend="${selectedStatus == T(com.ojt.enums.InquiryStatus).REPLIED} ? ' active' : ''"
+                 th:href="@{/seller/inquiries(status='REPLIED')}">Replied <span th:text="${RepliedInquiryCount}"></span></a>
+            </div>
+            <a class="conversation"
+                    th:each="inquiry : ${inquiries}"
+                    th:href="@{/seller/inquiries(id=${inquiry.inquiryId})}">
+                <span class="conversation-avatar">EJ</span>
+                  <span class="conversation-main">
+                  <span class="conversation-top"><span class="conversation-name" th:text="${inquiry.buyer.fullName}">Emma Johnson</span>
+                  <span class="status status-new" th:if="${inquiry.status == T(com.ojt.enums.InquiryStatus).WAITING}">New</span></span>
+                  <span class="conversation-property" th:text="${inquiry.property.title}">Sunny Family Home with Garden</span>
+                </span>
+            <span class="conversation-time" th:text="${inquiry.createdAt}">2 days ago</span>
+          </a>
+          <div class="empty-status" th:if="${inquiries.size() == 0}">there is no inquiries.</div>
+          <!-- <a class="conversation"
+            th:each="inquiry, iterStat : ${waitingInquiries}"
+            th:classappend="${iterStat.first} ? ' selected' : ''"
+            th:attr="aria-current=${iterStat.first} ? 'true' : null"
+            type="button">
             <span class="conversation-avatar">KT</span>
             <span class="conversation-main">
               <span class="conversation-top"><span class="conversation-name">Ko Thura</span><span class="status status-replied">Replied</span></span>
               <span class="conversation-property">Modern Downtown Apartment</span>
             </span>
             <span class="conversation-time">1 week ago</span>
-          </button>
+          </a> -->
         </div>
-
-        <div class="message-panel">
+        <div class="message-panel empty-status" th:if="${inquiries.size() == 0}">there is no Message.</div>
+        <div class="message-panel" th:if="${inquiries.size() != 0}">
+          <!-- <div class="empty-status" th:if="${inquiries.size() == 0}">there is no Message.</div> -->
           <header class="message-header">
             <div class="contact">
               <span class="conversation-avatar">EJ</span>
               <div>
-                <div class="contact-name">Emma Johnson</div>
-                <div class="contact-details">emma@example.com · 09 555 010 303</div>
+                <div class="contact-name" th:text="${selectedInquiry.buyer.fullName}">Emma Johnson</div>
+                <div class="contact-details" th:text="${selectedInquiry.buyer.email}">emma@example.com · 09 555 010 303</div>
               </div>
             </div>
             <a class="property-summary" href="#">
@@ -466,8 +499,8 @@
                 <svg viewBox="0 0 64 46"><rect width="64" height="46" fill="#93c5fd"/><rect y="35" width="64" height="11" fill="#348947"/><path d="M7 22 32 7l25 15z" fill="#1e3a8a"/><rect x="13" y="22" width="38" height="19" fill="#fff"/><rect x="18" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="37" y="26" width="9" height="8" fill="#7dd3fc"/><rect x="29" y="29" width="7" height="12" fill="#f59e0b"/></svg>
               </span>
               <span>
-                <span class="property-title">Sunny Family Home with Garden</span>
-                <span class="property-price">MMK 485,000,000 (4,850 lakhs)</span>
+                <div class="property-title" th:text="${selectedInquiry.property.title}">Sunny Family Home with Garden</div>
+                <span class="property-price" >MMK <span th:text="${selectedInquiry.property.price}"></span> (<span th:text="${selectedInquiry.property.price} /10000"></span> lakhs)</span>
               </span>
             </a>
           </header>
@@ -475,8 +508,8 @@
           <div class="viewing-notice"><strong>Emma also booked a viewing:</strong> Sunday 21 December, 13:00 · see Viewings</div>
 
           <article class="message-bubble">
-            <div class="message-meta">Emma · 2 days ago</div>
-            <p class="message-text">Hi, is this home still available? I would love to arrange a viewing this weekend.</p>
+            <div class="message-meta"><span th:text="${selectedInquiry.buyer.fullName}"></span> · 2 days ago</div>
+            <p class="message-text" th:text="${selectedInquiry.message}">Hi, is this home still available? I would love to arrange a viewing this weekend.</p>
           </article>
 
           <form class="reply-form" action="#" method="post">
@@ -491,5 +524,6 @@
       </section>
     </div>
   </main>
+  <!-- <script th:src="@{/js/seller-inquiries.js}" defer></script> -->
 </body>
 </html>

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import com.ojt.dto.AdminDashboardSummary;
 import com.ojt.dto.ChangePasswordRequest;
 import com.ojt.dto.UpdateProfileRequest;
+// import com.ojt.model.Inquiry;
 import com.ojt.model.Property;
 import com.ojt.model.User;
 import com.ojt.security.CustomUserDetails;
